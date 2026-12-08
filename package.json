@@ -14,33 +14,33 @@
 	},
 	"dependencies": {
 		"@astrojs/alpinejs": "^0.5.0",
-		"@astrojs/sitemap": "^3.7.3",
+		"@astrojs/sitemap": "^3.7.6",
 		"@fontsource/eb-garamond": "^5.3.0",
 		"@fontsource/fira-code": "^5.3.0",
 		"@fontsource/ibm-plex-sans": "^5.3.0",
 		"@fontsource/outfit": "^5.3.0",
 		"@fontsource/roboto": "^5.3.0",
 		"@fontsource/work-sans": "^5.3.0",
-		"@types/alpinejs": "^3.13.11",
-		"alpinejs": "^3.15.12",
+		"@types/alpinejs": "^3.17.0",
+		"alpinejs": "^3.17.5",
 		"astro": "^6.4.8",
 		"astro-pagefind": "^1.8.6",
 		"cheerio": "^1.2.0",
 		"domhandler": "^6.0.1",
 		"dotenv": "^17.4.2",
 		"node-html-parser": "^7.1.0",
-		"prettier": "^3.9.6",
+		"prettier": "^3.10.1",
 		"prettier-plugin-astro": "^0.14.1",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"sharer.js": "^0.5.4",
 		"sharp": "^0.34.5",
 		"slugger": "^1.0.1",
-		"tailwindcss": "^4.3.3"
+		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
-		"@tailwindcss/oxide-linux-x64-gnu": "^4.3.3",
+		"@tailwindcss/oxide-linux-x64-gnu": "^4.3.5",
 		"@tailwindcss/typography": "^0.5.20",
-		"@tailwindcss/vite": "^4.3.3",
-		"shiki": "^4.3.1"
+		"@tailwindcss/vite": "^4.3.5",
+		"shiki": "^4.6.0"
 	}
 }
