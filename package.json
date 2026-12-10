@@ -3,7 +3,7 @@
 	"type": "module",
 	"version": "0.0.1",
 	"engines": {
-		"node": ">=22.12.0"
+		"node": ">=22.23.4"
 	},
 	"scripts": {
 		"dev": "astro dev",
@@ -13,7 +13,7 @@
 		"astro": "astro"
 	},
 	"dependencies": {
-		"@astrojs/alpinejs": "^0.5.0",
+		"@astrojs/alpinejs": "^1.0.0",
 		"@astrojs/sitemap": "^3.7.7",
 		"@fontsource/eb-garamond": "^5.3.0",
 		"@fontsource/fira-code": "^5.3.0",
@@ -21,19 +21,20 @@
 		"@fontsource/outfit": "^5.3.0",
 		"@fontsource/roboto": "^5.3.0",
 		"@fontsource/work-sans": "^5.3.0",
+		"@pagefind/default-ui": "^1.6.0",
 		"@types/alpinejs": "^3.17.0",
 		"alpinejs": "^3.17.6",
-		"astro": "^6.4.8",
-		"astro-pagefind": "^1.8.6",
+		"astro": "^7.4.14",
+		"astro-pagefind": "^2.0.1",
 		"cheerio": "^1.2.0",
 		"domhandler": "^6.0.1",
-		"dotenv": "^17.4.2",
-		"node-html-parser": "^7.1.0",
+		"dotenv": "^18.0.10",
+		"node-html-parser": "^9.0.10",
 		"prettier": "^3.10.1",
-		"prettier-plugin-astro": "^0.14.1",
+		"prettier-plugin-astro": "^1.1.2",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"sharer.js": "^0.5.4",
-		"sharp": "^0.34.5",
+		"sharp": "^0.35.6",
 		"slugger": "^1.0.1",
 		"tailwindcss": "^4.3.5"
 	},

@@ -1,7 +1,7 @@
 ---
 import PrimaryLayout from "@components/layouts/primary-layout.astro";
 import Heading from "@components/ui/typography/heading.astro";
-import Search from "astro-pagefind/components/Search";
+import "@pagefind/default-ui/css/ui.css";
 ---
 
 <PrimaryLayout title="Search" description="Search through blog posts by keyword." canonical="/search/">
@@ -18,13 +18,7 @@ import Search from "astro-pagefind/components/Search";
 				</p>
 			</header>
 			<div class="search-pagefind">
-				<Search
-					className="search-pagefind__ui"
-					uiOptions={{
-						showSubResults: true,
-						showImages: false,
-					}}
-				/>
+				<div class="search-pagefind__ui"></div>
 			</div>
 		</div>
 	</section>
@@ -74,6 +68,15 @@ import Search from "astro-pagefind/components/Search";
 </style>
 
 <script>
+	import { PagefindUI } from "@pagefind/default-ui";
+
+	new PagefindUI({
+		element: ".search-pagefind__ui",
+		bundlePath: `${import.meta.env.BASE_URL}pagefind/`,
+		showSubResults: true,
+		showImages: false,
+	});
+
 	const queryParam = new URLSearchParams(window.location.search).get("q") ?? "";
 
 	const syncQueryToPagefind = () => {
