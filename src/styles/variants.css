@@ -1,27 +1,27 @@
-/* Semantic surface variants compatible with WordPress rendered blocks */
+/* Semantic surface variants compatible with light/dark mode + WordPress rendered blocks */
 .variant-offwhite {
-  background-color: var(--color-offwhite);
-  color: var(--color-ink);
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
 
   & :where(h1, h2, h3, h4) {
-    color: var(--color-slate);
+    color: var(--color-heading);
   }
 
   & :where(p, ul, ol, li) {
-    color: var(--color-ink-400);
+    color: var(--color-text-muted);
   }
 }
 
 .variant-primary {
-  background-color: var(--color-stone);
-  color: var(--color-ink);
+  background-color: var(--color-surface-muted);
+  color: var(--color-on-surface);
 
   & :where(h1, h2, h3, h4) {
-    color: var(--color-slate);
+    color: var(--color-heading);
   }
 
   & :where(p, ul, ol, li) {
-    color: var(--color-ink);
+    color: var(--color-text-muted);
   }
 }
 
@@ -69,7 +69,7 @@
   }
 }
 
-/* Shared button styles (wraps Red Rocks Base Button + WordPress buttons) */
+/* Shared motion & button contracts */
 .theme-transition {
   transition:
     background-color var(--duration-fast) var(--easing-standard),
@@ -91,7 +91,6 @@
   align-items: center;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
   cursor: pointer;
   display: inline-flex;
   font-family: var(--font-display);
@@ -99,16 +98,15 @@
   font-weight: 500;
   gap: 0.5rem;
   justify-content: center;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.02em;
   line-height: 1.25;
   min-height: 2.75rem;
-  padding: 0.875rem 2rem;
+  padding: 0.75rem 1.625rem;
   text-align: center;
   text-decoration: none;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard),
-    box-shadow var(--duration-fast) var(--easing-standard),
     color var(--duration-fast) var(--easing-standard),
     transform var(--duration-fast) var(--easing-standard);
 
@@ -127,20 +125,48 @@
 }
 
 .button-primary {
-  background-color: var(--color-stone);
-  color: var(--color-ink);
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border-subtle);
+  color: var(--color-on-surface);
 
   &:hover {
-    background-color: var(--color-stone-600);
+    background-color: var(--color-stone);
+    border-color: var(--color-border);
+    color: var(--color-ink);
+  }
+}
+
+:root[data-theme="dark"] .button-primary {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-border);
+  color: var(--color-offwhite);
+
+  &:hover {
+    background-color: var(--color-slate-700);
+    border-color: var(--color-mist);
+    color: var(--color-offwhite);
   }
 }
 
 .button-secondary {
   background-color: var(--color-slate);
+  border-color: var(--color-slate);
   color: var(--color-offwhite);
 
   &:hover {
     background-color: var(--color-slate-600);
+    border-color: var(--color-slate-600);
+  }
+}
+
+:root[data-theme="dark"] .button-secondary {
+  background-color: var(--color-offwhite);
+  border-color: var(--color-offwhite);
+  color: var(--color-slate-950);
+
+  &:hover {
+    background-color: var(--color-stone-200);
+    border-color: var(--color-stone-200);
   }
 }
 
@@ -164,21 +190,19 @@
 
 .button-outline {
   background-color: transparent;
-  border-color: var(--color-slate);
-  box-shadow: none;
-  color: var(--color-slate);
+  border-color: var(--color-border);
+  color: var(--color-heading);
 
   &:hover {
-    background-color: var(--color-slate);
-    color: var(--color-offwhite);
+    border-color: var(--color-heading);
+    color: var(--color-heading);
   }
 }
 
 /* Shared imagery styles */
 .img-base {
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  filter: brightness(0.97) contrast(1.03);
   height: auto;
   object-fit: cover;
   transition: transform var(--duration-standard) var(--easing-standard);
@@ -186,7 +210,7 @@
 }
 
 .img-editorial {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
   object-fit: cover;
 }

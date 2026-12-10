@@ -1,49 +1,397 @@
 ---
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
 import LatestBlogPosts from "@components/content/latest-blog-posts.astro"
-import HeroWithImage from "@components/heroes/hero-with-image.astro"
 import Layout from "@components/layouts/primary-layout.astro"
+import ProjectsLedger from "@components/projects/projects-ledger.astro"
 import Button from "@components/ui/buttons/button.astro"
-import Heading from "@components/ui/typography/heading.astro"
-import { PORTRAIT_PHOTO, wordPressPagesBySlug } from "@lib/store"
+import { FEATURE_FLAGS, PORTRAIT_PHOTO, SOCIAL_LINKS, wordPressPagesBySlug } from "@lib/store"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+import SplitRow from "@redrockswebdevelopment/red-rocks-base-astro/layout/split-row"
 
 const pageData = wordPressPagesBySlug.get("home")
+const featuredProjects = FEATURE_FLAGS.showProjectsOnHome
+  ? (await getCollection("projects")).filter((project) => project.data.featured)
+  : []
+
+const focusAreas = [
+  {
+    num: "01",
+    label: "Frontend & Design Systems",
+    copy: "Token-first CSS architectures, accessible semantic components, and durable Astro & React interfaces built for clarity.",
+    tags: ["TypeScript", "Astro", "Native CSS", "React"],
+  },
+  {
+    num: "02",
+    label: "Headless CMS & Content Layers",
+    copy: "Static-first publishing pipelines pairing WordPress GraphQL with typed content collections, technical SEO, and instant search.",
+    tags: ["WPGraphQL", "Content Layer", "Pagefind", "SEO"],
+  },
+  {
+    num: "03",
+    label: "Workflow & Systems Automation",
+    copy: "Custom JavaScript integrations, resilient form architectures, and scalable operational workflows that eliminate busywork.",
+    tags: ["Automation", "Formstack", "APIs", "Node.js"],
+  },
+]
+
+const colophonStack = ["Astro 7", "Red Rocks Base", "Headless WordPress", "Pagefind", "Shiki"]
 ---
 
 <Layout title={pageData?.seo?.title} description={pageData?.seo?.description} canonical="/">
-  <HeroWithImage
-    variant="offwhite"
-    image={{
-      src: PORTRAIT_PHOTO.src,
-      alt: PORTRAIT_PHOTO.alt,
-      width: PORTRAIT_PHOTO.width,
-      height: PORTRAIT_PHOTO.height,
-    }}
-    imagePlacement="right"
-    mobileImagePlacement="top"
-  >
-    <Fragment slot="content">
-      <Heading level={1} text="I'm Andrew" />
-      <p>
-        Headless WordPress. TypeScript. Astro. SEO. Automation. Obsessed with building scaleable,
-        automated processes and beautiful, fast websites.
-      </p>
-      <div class="ak-home-hero__actions">
-        <Button variant="primary" text="About Me" href="/about/" />
-        <Button variant="secondary" text="Get in Touch" href="/contact/" />
-      </div>
-    </Fragment>
-  </HeroWithImage>
+  <section class="ak-home-hero">
+    <Container class="ak-home-hero__container">
+      <SplitRow ratio="equal" align="center" class="ak-home-hero__split">
+        <div slot="start" class="ak-home-hero__copy">
+          <span class="ak-eyebrow">Colorado Springs · Frontend Engineer &amp; Systems Builder</span>
+
+          <h1 class="ak-home-hero__title">I’m Andrew</h1>
+
+          <p class="ak-home-hero__lead">
+            Headless WordPress. TypeScript. Astro. SEO. Automation. Obsessed with building scalable,
+            automated processes and beautiful, fast websites.
+          </p>
+
+          <ul class="ak-home-hero__tags" aria-label="Core disciplines">
+            <li class="ak-tag">TypeScript</li>
+            <li class="ak-tag">Astro</li>
+            <li class="ak-tag">Design Systems</li>
+            <li class="ak-tag">Headless WordPress</li>
+            <li class="ak-tag">Automation</li>
+          </ul>
+
+          <div class="ak-home-hero__actions">
+            <Button variant="secondary" text="View Projects" href="/projects/" />
+            <Button variant="primary" text="Get in Touch" href="/contact/" />
+            <a href="/blog/" class="ak-home-hero__text-link">Read Writing &rarr;</a>
+          </div>
+        </div>
+
+        <figure slot="end" class="ak-home-hero__portrait">
+          <div class="ak-home-hero__frame">
+            <Image
+              src={PORTRAIT_PHOTO.src}
+              alt={PORTRAIT_PHOTO.alt || "Andrew Kepson"}
+              width={PORTRAIT_PHOTO.width}
+              height={PORTRAIT_PHOTO.height}
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="ak-home-hero__img"
+            />
+          </div>
+          <figcaption class="ak-home-hero__caption">
+            <span>ANDREW KEPSON</span>
+            <span>38.8339° N, 104.8214° W</span>
+          </figcaption>
+        </figure>
+      </SplitRow>
+    </Container>
+  </section>
+
+  <section class="ak-home-focus">
+    <Container class="ak-home-focus__container">
+      <header class="ak-section-bar">
+        <span class="ak-eyebrow">
+          {FEATURE_FLAGS.showProjectsOnHome ? "01 · Selected Projects" : "01 · What I Build"}
+        </span>
+        {
+          FEATURE_FLAGS.showProjectsOnHome ? (
+            <a href="/projects/" class="ak-section-bar__link">
+              All Projects &rarr;
+            </a>
+          ) : (
+            <a href="/about/" class="ak-section-bar__link">
+              Career &amp; Background &rarr;
+            </a>
+          )
+        }
+      </header>
+
+      {
+        FEATURE_FLAGS.showProjectsOnHome ? (
+          <ProjectsLedger projects={featuredProjects} />
+        ) : (
+          <ol class="ak-focus-grid ak-stagger">
+            {focusAreas.map((area) => (
+              <li class="ak-focus-card">
+                <span class="ak-focus-card__num">{area.num}</span>
+                <h2 class="ak-focus-card__title">{area.label}</h2>
+                <p class="ak-focus-card__copy">{area.copy}</p>
+                <ul class="ak-focus-card__tags" aria-label={`${area.label} technologies`}>
+                  {area.tags.map((tag) => (
+                    <li class="ak-tag">{tag}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </Container>
+  </section>
+
   <LatestBlogPosts />
+
+  <section class="ak-home-colophon">
+    <Container class="ak-home-colophon__container">
+      <header class="ak-section-bar">
+        <span class="ak-eyebrow">03 · Currently &amp; Colophon</span>
+        <a
+          href={SOCIAL_LINKS.github}
+          target="_blank"
+          rel="noreferrer noopener"
+          class="ak-section-bar__link"
+        >
+          GitHub Profile &nearr;
+        </a>
+      </header>
+
+      <div class="ak-home-colophon__grid">
+        <div class="ak-home-colophon__block">
+          <h2 class="ak-home-colophon__heading">Currently</h2>
+          <p class="ak-home-colophon__copy">
+            Building modern React frontends at Intellistack, refining design-token tooling and
+            semantic web components through Red Rocks Web Development, and preparing a suite of
+            open-source packages for public release.
+          </p>
+        </div>
+
+        <div class="ak-home-colophon__block">
+          <h2 class="ak-home-colophon__heading">Built With</h2>
+          <p class="ak-home-colophon__copy">
+            Zero Tailwind runtime, canonical <code>DESIGN.md</code> tokens, and build-time headless WordPress
+            publishing.
+          </p>
+          <ul class="ak-home-colophon__stack" aria-label="Site colophon technologies">
+            {colophonStack.map((item) => <li class="ak-tag">{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </Container>
+  </section>
 </Layout>
 
 <style>
+  .ak-home-hero {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .ak-home-hero__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-home-hero__split {
+    --rrb-split-row-end-flex: 5;
+    --rrb-split-row-gap: clamp(2.5rem, 5vw, 4.5rem);
+    --rrb-split-row-start-flex: 7;
+  }
+
+  .ak-home-hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .ak-home-hero__title {
+    font-size: clamp(2.75rem, 5vw, 4.25rem);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+
+  .ak-home-hero__lead {
+    color: var(--color-text-muted);
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    line-height: 1.65;
+    max-width: 52ch;
+  }
+
+  .ak-home-hero__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
   .ak-home-hero__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem 1.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .ak-home-hero__text-link {
+    color: var(--color-heading);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
+    padding-block: 0.5rem;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .ak-home-hero__portrait {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-inline: auto;
+    max-width: 26rem;
+    width: 100%;
+  }
+
+  .ak-home-hero__frame {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.625rem;
+    position: relative;
+  }
+
+  .ak-home-hero__img {
+    aspect-ratio: 4 / 4.2;
+    border-radius: var(--radius-sm);
+    filter: brightness(0.98) contrast(1.02);
+    object-fit: cover;
+    object-position: top center;
+    width: 100%;
+  }
+
+  .ak-home-hero__caption {
+    border-top: 1px solid var(--color-border-subtle);
+    color: var(--color-ink-300);
+    display: flex;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    justify-content: space-between;
+    letter-spacing: 0.08em;
+    padding-top: 0.625rem;
+  }
+
+  .ak-home-focus {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-block: clamp(3.5rem, 6vw, 5.25rem);
+  }
+
+  .ak-home-focus__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-focus-grid {
     display: grid;
-    gap: 1rem;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 64rem) {
+      gap: 0;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ak-focus-card {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding-top: 1.5rem;
+
+    @media (min-width: 64rem) {
+      border-right: 1px solid var(--color-border-subtle);
+      border-top: 0;
+      padding: 0.5rem 2.25rem;
+
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        border-right: 0;
+        padding-right: 0;
+      }
+    }
+  }
+
+  .ak-focus-card__num {
+    color: var(--color-warm-accent);
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .ak-focus-card__title {
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ak-focus-card__copy {
+    color: var(--color-text-muted);
+    flex: 1 1 auto;
+    font-size: 0.96875rem;
+    line-height: 1.65;
+  }
+
+  .ak-focus-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.35rem;
+  }
+
+  .ak-home-colophon {
+    background-color: var(--color-surface-muted);
+    border-top: 1px solid var(--color-border-subtle);
+    padding-block: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .ak-home-colophon__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-home-colophon__grid {
+    display: grid;
+    gap: 2.5rem;
     grid-template-columns: 1fr;
 
     @media (min-width: 48rem) {
+      gap: 4rem;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  .ak-home-colophon__block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .ak-home-colophon__heading {
+    font-size: 1.25rem;
+  }
+
+  .ak-home-colophon__copy {
+    max-width: 54ch;
+
+    & code {
+      background-color: var(--color-code-bg);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--color-code-ink);
+      font-family: var(--font-code);
+      font-size: 0.85em;
+      padding: 0.1rem 0.35rem;
+    }
+  }
+
+  .ak-home-colophon__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-top: 0.25rem;
   }
 </style>

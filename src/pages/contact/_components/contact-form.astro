@@ -1,162 +1,130 @@
----
-import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
----
+<form
+  class="ak-contact-form"
+  name="Contact"
+  method="POST"
+  action="/contact/thank-you/"
+  data-netlify="true"
+>
+  <div class="ak-contact-form__row">
+    <div class="ak-contact-form__field">
+      <label for="name" class="ak-label">Name</label>
+      <input id="name" name="Name" type="text" required class="ak-input" placeholder="Your name" />
+    </div>
 
-<section class="ak-contact-form-section">
-  <Container class="ak-contact-form__container">
-    <header class="ak-contact-form__header">
-      <h1>Get in Touch</h1>
-      <p class="ak-contact-form__intro">
-        Have a project or question in mind? I’d love to hear about it.
-      </p>
-    </header>
+    <div class="ak-contact-form__field">
+      <label for="email" class="ak-label">Email</label>
+      <input
+        id="email"
+        name="Email"
+        type="email"
+        required
+        class="ak-input"
+        placeholder="your@email.com"
+      />
+    </div>
+  </div>
 
-    <form
-      class="ak-contact-form"
-      name="Contact"
-      method="POST"
-      action="/contact/thank-you/"
-      data-netlify="true"
+  <div
+    class="ak-contact-form__field ak-select"
+    x-data="{ open: false, selected: 'How Can I Help?' }"
+  >
+    <span id="inquiry-type-label" class="ak-label">Inquiry Type</span>
+    <button
+      type="button"
+      class="ak-input ak-select__trigger"
+      x-on:click="open = !open"
+      x-bind:aria-expanded="open.toString()"
+      aria-haspopup="listbox"
+      aria-labelledby="inquiry-type-label"
     >
-      <div class="ak-contact-form__field">
-        <label for="name" class="ak-label">Name</label>
-        <input
-          id="name"
-          name="Name"
-          type="text"
-          required
-          class="ak-input"
-          placeholder="Your name"
-        />
-      </div>
-
-      <div class="ak-contact-form__field">
-        <label for="email" class="ak-label">Email</label>
-        <input
-          id="email"
-          name="Email"
-          type="email"
-          required
-          class="ak-input"
-          placeholder="your@email.com"
-        />
-      </div>
-
-      <div
-        class="ak-contact-form__field ak-select"
-        x-data="{ open: false, selected: 'How Can I Help?' }"
+      <span x-text="selected">How Can I Help?</span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="ak-select__chevron"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        x-bind:class="open ? 'ak-select__chevron--open' : ''"
+        aria-hidden="true"
       >
-        <span id="inquiry-type-label" class="ak-label">Inquiry Type</span>
-        <button
-          type="button"
-          class="ak-input ak-select__trigger"
-          x-on:click="open = !open"
-          x-bind:aria-expanded="open.toString()"
-          aria-haspopup="listbox"
-          aria-labelledby="inquiry-type-label"
-        >
-          <span x-text="selected">How Can I Help?</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="ak-select__chevron"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            x-bind:class="open ? 'ak-select__chevron--open' : ''"
-            aria-hidden="true"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"
-            ></path>
-          </svg>
-        </button>
-        <div
-          x-show="open"
-          x-transition
-          x-cloak
-          x-on:click.outside="open = false"
-          class="ak-select__menu"
-          role="listbox"
-        >
-          <button
-            type="button"
-            class="ak-select__option"
-            role="option"
-            x-on:click="selected='Web Development'; open=false">Web Development</button
-          >
-          <button
-            type="button"
-            class="ak-select__option"
-            role="option"
-            x-on:click="selected='Writing'; open=false">Writing</button
-          >
-          <button
-            type="button"
-            class="ak-select__option"
-            role="option"
-            x-on:click="selected='Digital Marketing'; open=false">Digital Marketing</button
-          >
-          <button
-            type="button"
-            class="ak-select__option"
-            role="option"
-            x-on:click="selected='General Inquiry'; open=false">General Inquiry</button
-          >
-        </div>
-        <input type="hidden" id="inquiry-type" name="Inquiry Type" x-bind:value="selected" />
-      </div>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"
+        ></path>
+      </svg>
+    </button>
+    <div
+      x-show="open"
+      x-transition
+      x-cloak
+      x-on:click.outside="open = false"
+      class="ak-select__menu"
+      role="listbox"
+    >
+      <button
+        type="button"
+        class="ak-select__option"
+        role="option"
+        x-on:click="selected='Web Development'; open=false">Web Development</button
+      >
+      <button
+        type="button"
+        class="ak-select__option"
+        role="option"
+        x-on:click="selected='Writing'; open=false">Writing</button
+      >
+      <button
+        type="button"
+        class="ak-select__option"
+        role="option"
+        x-on:click="selected='Digital Marketing'; open=false">Digital Marketing</button
+      >
+      <button
+        type="button"
+        class="ak-select__option"
+        role="option"
+        x-on:click="selected='General Inquiry'; open=false">General Inquiry</button
+      >
+    </div>
+    <input type="hidden" id="inquiry-type" name="Inquiry Type" x-bind:value="selected" />
+  </div>
 
-      <div class="ak-contact-form__field">
-        <label for="message" class="ak-label">Message</label>
-        <textarea
-          id="message"
-          name="Message"
-          rows="6"
-          required
-          class="ak-textarea"
-          placeholder="Your message..."></textarea>
-      </div>
+  <div class="ak-contact-form__field">
+    <label for="message" class="ak-label">Message</label>
+    <textarea
+      id="message"
+      name="Message"
+      rows="6"
+      required
+      class="ak-textarea"
+      placeholder="Tell me about what you're building..."></textarea>
+  </div>
 
-      <div class="ak-contact-form__checkbox-row">
-        <input id="subscribe" name="Subscribe" type="checkbox" class="ak-contact-form__checkbox" />
-        <label for="subscribe" class="ak-contact-form__checkbox-label">
-          Subscribe to occasional updates
-        </label>
-      </div>
+  <div class="ak-contact-form__checkbox-row">
+    <input id="subscribe" name="Subscribe" type="checkbox" class="ak-contact-form__checkbox" />
+    <label for="subscribe" class="ak-contact-form__checkbox-label">
+      Subscribe to occasional updates
+    </label>
+  </div>
 
-      <div>
-        <button type="submit" class="button-base button-secondary">Send Message</button>
-      </div>
-    </form>
-  </Container>
-</section>
+  <div>
+    <button type="submit" class="button-base button-secondary">Send Message &rarr;</button>
+  </div>
+</form>
 
 <style>
-  .ak-contact-form-section {
-    background-color: var(--color-surface);
-    padding-block: var(--space-section) 3rem;
-  }
-
-  .ak-contact-form__container {
-    --rrb-container-max-inline-size: var(--layout-content);
-  }
-
-  .ak-contact-form__header {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 3rem;
-    text-align: center;
-  }
-
-  .ak-contact-form__intro {
-    margin-inline: auto;
-    max-width: 56ch;
-  }
-
   .ak-contact-form {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+  }
+
+  .ak-contact-form__row {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 40rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .ak-contact-form__field {
@@ -172,7 +140,7 @@ import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/conta
   }
 
   .ak-select__chevron {
-    color: var(--color-slate-400);
+    color: var(--color-heading-muted);
     height: 1rem;
     transition: transform var(--duration-fast) var(--easing-standard);
     width: 1rem;
@@ -183,12 +151,12 @@ import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/conta
   }
 
   .ak-select__menu {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border-subtle);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-md);
     left: 0;
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
     overflow: hidden;
     position: absolute;
     right: 0;
@@ -201,7 +169,7 @@ import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/conta
     display: block;
     font-family: var(--font-body);
     font-size: 0.9375rem;
-    padding: 0.625rem 1rem;
+    padding: 0.65rem 1rem;
     text-align: left;
     transition:
       background-color var(--duration-fast) var(--easing-standard),
@@ -209,8 +177,8 @@ import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/conta
     width: 100%;
 
     &:hover {
-      background-color: var(--color-stone);
-      color: var(--color-ink);
+      background-color: var(--color-surface-muted);
+      color: var(--color-heading);
     }
   }
 
@@ -221,7 +189,7 @@ import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/conta
   }
 
   .ak-contact-form__checkbox {
-    accent-color: var(--color-slate);
+    accent-color: var(--color-accent);
     height: 1rem;
     width: 1rem;
   }

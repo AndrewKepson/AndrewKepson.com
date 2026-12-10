@@ -31,6 +31,7 @@ export default defineConfig({
       "/blog/headless-wordpress/create-headless-wordpress-source-gatsby-wordpress-api/",
     "/blog/how-and-why-nike-is-using-blockchain/":
       "/blog/blockchain/how-and-why-nike-is-using-blockchain/",
+    "/development/": "/projects/",
   },
   site: siteConfig.origin,
   trailingSlash: "always",

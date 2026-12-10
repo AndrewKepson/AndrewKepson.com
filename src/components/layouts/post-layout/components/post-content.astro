@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets"
 import Heading from "@components/ui/typography/heading.astro"
-import { getHeadingsFromMarkdown } from "@lib/functions"
+import { estimateReadTime, formatDate, getHeadingsFromMarkdown } from "@lib/functions"
 import { parseHTML } from "@lib/render-wordpress-content/process-wordpress-html"
 import RenderNode from "@lib/render-wordpress-content/render-wordpress-content-node.astro"
 import type { BlogPost } from "@lib/types"
@@ -18,12 +18,31 @@ const { post } = Astro.props
 
 const parsedHTML = parseHTML(post?.content ?? "")
 const headings = getHeadingsFromMarkdown(post?.content ?? "")
+const readTime = estimateReadTime(post?.content ?? "")
 ---
+
+<div class="ak-read-progress" aria-hidden="true"></div>
 
 <article class="ak-post" data-pagefind-body>
   <header class="ak-post__header">
-    <Heading level={1} text={post?.title} class="ak-post__title" />
-    <div class="ak-post__rule" aria-hidden="true"></div>
+    <nav class="ak-post__crumb" aria-label="Breadcrumb">
+      <a href="/blog/" class="ak-section-bar__link">&larr; All Writing</a>
+    </nav>
+
+    <div class="ak-post__meta">
+      {post?.category && <span class="ak-tag ak-tag--accent">{post.category}</span>}
+      {
+        post?.date && (
+          <time datetime={formatDate(post.date, "ISO")}>{formatDate(post.date, "readable")}</time>
+        )
+      }
+      <span aria-hidden="true">·</span>
+      <span>{readTime}</span>
+    </div>
+
+    <div style={`view-transition-name: post-title-${post.slug};`}>
+      <Heading level={1} text={post?.title} class="ak-post__title" />
+    </div>
   </header>
 
   {
@@ -35,6 +54,7 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
           width={1200}
           height={700}
           class="ak-post__featured-img"
+          style={`view-transition-name: post-img-${post.slug};`}
           loading="eager"
           fetchpriority="high"
           decoding="sync"
@@ -58,7 +78,7 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
   <footer class="ak-post__footer">
     <p class="ak-post__author-eyebrow">Written by</p>
     <p class="ak-post__author-name">Andrew Kepson</p>
-    <p class="ak-post__author-note">This post is powered by headless WordPress.</p>
+    <p class="ak-post__author-note">Published via headless WordPress and Astro Content Layer.</p>
   </footer>
 
   <div class="ak-post__mobile-rail">
@@ -94,54 +114,99 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
 </article>
 
 <style>
+  @keyframes ak-reading-progress {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .ak-read-progress {
+    background-color: var(--color-accent);
+    height: 2px;
+    left: 0;
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    width: 100%;
+    z-index: var(--z-index-modal);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .ak-read-progress {
+      animation: ak-reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ak-read-progress {
+      display: none;
+    }
+  }
+
   .ak-post {
     background-color: var(--color-surface);
-    color: var(--color-ink);
+    color: var(--color-on-surface);
     min-width: 0;
     width: 100%;
   }
 
   .ak-post__header {
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
     margin-inline: auto;
-    max-width: 56rem;
-    padding: 4.5rem 0 3rem;
-    text-align: center;
+    max-width: 48rem;
+    padding: 3.5rem 0 2.25rem;
 
     @media (min-width: 48rem) {
-      padding: 6rem 1rem 3.5rem;
+      padding-top: 4.5rem;
     }
   }
 
-  .ak-post__title {
-    color: var(--color-slate);
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    line-height: 1.12;
+  .ak-post__meta {
+    align-items: center;
+    color: var(--color-ink-300);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    gap: 0.55rem;
   }
 
-  .ak-post__rule {
-    background-color: var(--color-slate);
-    height: 2px;
-    margin: 2rem auto 0;
-    opacity: 0.3;
-    width: 5rem;
+  .ak-post__title {
+    color: var(--color-heading);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
   }
 
   .ak-post__featured {
-    margin: 0 auto 4rem;
-    max-width: 64rem;
+    margin: 0 auto 3.5rem;
+    max-width: 56rem;
     overflow: hidden;
   }
 
   .ak-post__featured-img {
-    border-radius: var(--radius-lg);
-    filter: brightness(0.97) contrast(1.03);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
     object-fit: cover;
     width: 100%;
   }
 
   .ak-post__mobile-toc {
-    margin: 0 auto 3rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+    margin: 0 auto 2.5rem;
     max-width: 48rem;
+    padding-bottom: 2rem;
 
     @media (min-width: 64rem) {
       display: none;
@@ -157,23 +222,24 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    margin-top: 5rem;
-    padding: 3rem 0 5rem;
-    text-align: center;
+    margin: 4.5rem auto 0;
+    max-width: 48rem;
+    padding: 2.5rem 0 4.5rem;
   }
 
   .ak-post__author-eyebrow {
     color: var(--color-ink-300);
-    font-size: 0.8125rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .ak-post__author-name {
-    color: var(--color-slate);
+    color: var(--color-heading);
     font-family: var(--font-display);
     font-size: 1.125rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   .ak-post__author-note {
@@ -196,14 +262,14 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
 
   .ak-scroll-top {
     align-items: center;
-    background-color: var(--color-slate);
+    background-color: var(--color-heading);
     border-radius: var(--radius-pill);
     bottom: 1.5rem;
-    box-shadow: var(--shadow-lg);
-    color: var(--color-offwhite);
+    box-shadow: var(--shadow-md);
+    color: var(--color-surface);
     cursor: pointer;
     display: inline-flex;
-    height: 3.25rem;
+    height: 3rem;
     justify-content: center;
     opacity: 0;
     pointer-events: none;
@@ -213,7 +279,7 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
     transition:
       opacity var(--duration-standard) var(--easing-standard),
       transform var(--duration-standard) var(--easing-standard);
-    width: 3.25rem;
+    width: 3rem;
     z-index: var(--z-index-dropdown);
 
     &[data-visible="true"] {
@@ -224,8 +290,8 @@ const headings = getHeadingsFromMarkdown(post?.content ?? "")
   }
 
   .ak-scroll-top__icon {
-    height: 1.25rem;
-    width: 1.25rem;
+    height: 1.125rem;
+    width: 1.125rem;
   }
 
   .ak-scroll-top__sentinel {

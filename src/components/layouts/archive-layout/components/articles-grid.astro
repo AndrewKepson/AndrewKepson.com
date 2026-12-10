@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets"
-import Heading from "@components/ui/typography/heading.astro"
+import { estimateReadTime, formatDate } from "@lib/functions"
 import type { BlogPost } from "@lib/types"
 
 export interface ArticlesGridProps {
@@ -10,9 +10,9 @@ export interface ArticlesGridProps {
 const { posts } = Astro.props as ArticlesGridProps
 ---
 
-<div class="ak-articles-grid">
+<div class="ak-articles-grid ak-stagger">
   {
-    posts.map((post) => (
+    posts.map((post, index) => (
       <article class="ak-article-card">
         {post.data.featuredImage?.url && (
           <a
@@ -25,18 +25,36 @@ const { posts } = Astro.props as ArticlesGridProps
               alt={post.data.featuredImage.altText || post.data.title}
               width={800}
               height={500}
+              loading={index < 2 ? "eager" : "lazy"}
               class="ak-article-card__img"
+              style={`view-transition-name: post-img-${post.data.slug};`}
             />
           </a>
         )}
         <div class="ak-article-card__body">
-          <a href={post.data.uri} class="ak-article-card__title-link">
-            <Heading level={2} text={post.data.title} class="ak-article-card__title" />
-          </a>
+          <div class="ak-article-card__meta">
+            {post.data.category && <span class="ak-tag ak-tag--accent">{post.data.category}</span>}
+            <time datetime={formatDate(post.data.date, "ISO")}>
+              {formatDate(post.data.date, "short")}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{estimateReadTime(post.data.content)}</span>
+          </div>
+
+          <h2
+            class="ak-article-card__title"
+            style={`view-transition-name: post-title-${post.data.slug};`}
+          >
+            <a href={post.data.uri} class="ak-article-card__title-link">
+              {post.data.title}
+            </a>
+          </h2>
+
           {/* rr-safe-html: rendered WordPress post excerpt */}
           <div class="ak-article-card__excerpt" set:html={post.data.excerpt} />
+
           <a href={post.data.uri} class="ak-article-card__more">
-            Read More &rarr;
+            Read Essay &rarr;
           </a>
         </div>
       </article>
@@ -47,30 +65,31 @@ const { posts } = Astro.props as ArticlesGridProps
 <style>
   .ak-articles-grid {
     display: grid;
-    gap: 2.5rem;
+    gap: 2rem;
     grid-template-columns: 1fr;
 
     @media (min-width: 64rem) {
-      gap: 3rem;
+      gap: 2.25rem;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   .ak-article-card {
-    background-color: var(--color-surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: box-shadow var(--duration-standard) var(--easing-standard);
+    transition: border-color var(--duration-fast) var(--easing-standard);
 
     &:hover {
-      box-shadow: var(--shadow-lg);
+      border-color: var(--color-border);
     }
   }
 
   .ak-article-card__media-link {
+    border-bottom: 1px solid var(--color-border-subtle);
     display: block;
     overflow: hidden;
   }
@@ -82,7 +101,7 @@ const { posts } = Astro.props as ArticlesGridProps
     width: 100%;
 
     .ak-article-card:hover & {
-      transform: scale(1.02);
+      transform: scale(1.015);
     }
   }
 
@@ -90,24 +109,33 @@ const { posts } = Astro.props as ArticlesGridProps
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 1rem;
-    padding: 2rem;
+    gap: 0.875rem;
+    padding: 1.5rem;
+  }
+
+  .ak-article-card__meta {
+    align-items: center;
+    color: var(--color-ink-300);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--font-code);
+    font-size: 0.725rem;
+    gap: 0.45rem;
   }
 
   .ak-article-card__title {
-    color: var(--color-slate);
+    color: var(--color-heading);
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 500;
+    font-size: 1.375rem;
+    font-weight: 600;
     line-height: 1.3;
-    transition: color var(--duration-fast) var(--easing-standard);
   }
 
   .ak-article-card__title-link {
-    display: block;
+    transition: color var(--duration-fast) var(--easing-standard);
 
-    &:hover .ak-article-card__title {
-      color: var(--color-slate-400);
+    &:hover {
+      color: var(--color-accent);
     }
   }
 
@@ -124,13 +152,13 @@ const { posts } = Astro.props as ArticlesGridProps
   }
 
   .ak-article-card__more {
-    color: var(--color-slate);
+    color: var(--color-heading);
     display: inline-block;
-    font-family: var(--font-display);
-    font-size: 0.875rem;
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.025em;
     margin-top: auto;
+    padding-top: 0.35rem;
     transition: color var(--duration-fast) var(--easing-standard);
 
     &:hover {

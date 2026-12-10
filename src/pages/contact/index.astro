@@ -1,8 +1,8 @@
 ---
 import PrimaryLayout from "@components/layouts/primary-layout.astro"
-import { wordPressPagesBySlug } from "@lib/store"
+import { SOCIAL_LINKS, wordPressPagesBySlug } from "@lib/store"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 import ContactForm from "./_components/contact-form.astro"
-import Testimonial from "./_components/Testimonial.astro"
 
 const pageData = wordPressPagesBySlug.get("contact")
 ---
@@ -12,14 +12,168 @@ const pageData = wordPressPagesBySlug.get("contact")
   description={pageData?.seo?.description}
   canonical="/contact/"
 >
-  <div class="ak-contact-page">
-    <ContactForm />
-    <Testimonial />
-  </div>
+  <section class="ak-contact">
+    <Container class="ak-contact__container">
+      <div class="ak-contact__grid">
+        <div class="ak-contact__intro">
+          <span class="ak-eyebrow">Direct Inquiry</span>
+          <h1>Get in Touch</h1>
+          <p class="ak-contact__lead">
+            Have a project, engineering question, or collaboration in mind? Send a note — I
+            typically reply within one to two business days.
+          </p>
+
+          <dl class="ak-contact__facts">
+            <div class="ak-contact__fact">
+              <dt>Location</dt>
+              <dd>Colorado Springs, CO · Mountain Time</dd>
+            </div>
+            <div class="ak-contact__fact">
+              <dt>Elsewhere</dt>
+              <dd class="ak-contact__socials">
+                <a
+                  href={SOCIAL_LINKS.github}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="ak-link"
+                >
+                  GitHub
+                </a>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={SOCIAL_LINKS.linkedin}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="ak-link"
+                >
+                  LinkedIn
+                </a>
+                <span aria-hidden="true">·</span>
+                <a href={SOCIAL_LINKS.x} target="_blank" rel="noreferrer noopener" class="ak-link">
+                  X
+                </a>
+              </dd>
+            </div>
+          </dl>
+
+          <figure id="block-testimonials" class="ak-contact__quote">
+            <blockquote>
+              <p>
+                “I had the pleasure to work with Andrew early in my career. I was looking to create
+                content to educate my client base and he helped me tremendously. He was super
+                helpful and easy to get in contact with.”
+              </p>
+            </blockquote>
+            <figcaption>Drew Faloon · Financial Services Provider, Colorado Springs, CO</figcaption>
+          </figure>
+        </div>
+
+        <div class="ak-contact__form-wrap">
+          <ContactForm />
+        </div>
+      </div>
+    </Container>
+  </section>
 </PrimaryLayout>
 
 <style>
-  .ak-contact-page {
-    padding-bottom: 4rem;
+  .ak-contact {
+    padding-block: var(--space-section);
+  }
+
+  .ak-contact__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-contact__grid {
+    display: grid;
+    gap: 3.5rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 64rem) {
+      gap: 5rem;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .ak-contact__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .ak-contact__lead {
+    max-width: 46ch;
+  }
+
+  .ak-contact__facts {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.5rem;
+  }
+
+  .ak-contact__fact {
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-block: 1rem;
+
+    & dt {
+      color: var(--color-ink-300);
+      font-family: var(--font-code);
+      font-size: 0.725rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    & dd {
+      color: var(--color-on-surface);
+      font-size: 0.9375rem;
+    }
+  }
+
+  .ak-contact__socials {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  .ak-contact__quote {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-top: 0.75rem;
+    padding: 1.5rem;
+
+    & blockquote {
+      background: transparent;
+      border: 0;
+      margin: 0;
+      padding: 0;
+
+      & p {
+        color: var(--color-on-surface);
+        font-size: 0.96875rem;
+        font-style: italic;
+        line-height: 1.65;
+      }
+    }
+
+    & figcaption {
+      color: var(--color-ink-300);
+      font-family: var(--font-code);
+      font-size: 0.75rem;
+    }
+  }
+
+  .ak-contact__form-wrap {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
   }
 </style>

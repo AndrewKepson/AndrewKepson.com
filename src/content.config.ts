@@ -1,5 +1,7 @@
 import { defineCollection } from "astro:content"
 import { useWordPressAPI } from "@lib/hooks"
+import { glob } from "astro/loaders"
+import { z } from "astro/zod"
 import { categorySchema, pageSchema, postSchema } from "./content/wordPressSchema"
 
 export const pagesCollection = defineCollection({
@@ -35,8 +37,27 @@ export const categoriesCollection = defineCollection({
   },
 })
 
+export const projectsCollection = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  schema: z.object({
+    title: z.string(),
+    order: z.number(),
+    year: z.string(),
+    status: z.enum(["Live", "Open Source", "In Preparation", "Case Study"]),
+    category: z.string(),
+    summary: z.string(),
+    stack: z.array(z.string()),
+    repoUrl: z.url().optional(),
+    liveUrl: z.url().optional(),
+    articleUrl: z.string().optional(),
+    featured: z.boolean().default(true),
+    placeholder: z.boolean().default(false),
+  }),
+})
+
 export const collections = {
   pages: pagesCollection,
   posts: postsCollection,
   categories: categoriesCollection,
+  projects: projectsCollection,
 }

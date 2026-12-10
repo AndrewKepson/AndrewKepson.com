@@ -34,7 +34,10 @@ export const getHeadingsFromMarkdown = (html = ""): TocHeading[] => {
     .filter((item) => Boolean(item.heading && item.slug))
 }
 
-export const formatDate = (dateString: string, format: "readable" | "ISO" = "readable"): string => {
+export const formatDate = (
+  dateString: string,
+  format: "readable" | "ISO" | "short" = "readable",
+): string => {
   const dateObj = new Date(dateString)
 
   if (format === "readable") {
@@ -45,11 +48,30 @@ export const formatDate = (dateString: string, format: "readable" | "ISO" = "rea
     })
   }
 
+  if (format === "short") {
+    return dateObj.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+    })
+  }
+
   if (format === "ISO") {
     return dateObj.toISOString()
   }
 
-  throw new Error("Invalid format. Use 'readable' or 'ISO'.")
+  throw new Error("Invalid format. Use 'readable', 'short', or 'ISO'.")
+}
+
+export const estimateReadTime = (html = ""): string => {
+  const words = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean).length
+  const minutes = Math.max(1, Math.round(words / 220))
+  return `${minutes} min read`
 }
 
 const normalizePaginationBasePath = (basePath: string): string => {

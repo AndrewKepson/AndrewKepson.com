@@ -1,12 +1,12 @@
 {
-  "designDigest": "f7996661ced1f6fabd0755ddcb02472404fa5e2b327c63668e6285844058788d",
+  "designDigest": "7c23e39d43fdf04a6c5e9c7524bf268c4508fa96f323ca5e3bbb713414c140ae",
   "generator": {
     "package": "@redrockswebdevelopment/design-md-style-generator",
     "version": "0.5.0"
   },
   "optionsDigest": "289092c852eaf22533f83150a889b7721942be6864ce7412eca394bdefeb6840",
   "outputs": {
-    "tokens.css": "7009bdbb89ab8b6d579d9217fe2da994393e23154c32c12cd2f083fa5d9b3ba1"
+    "tokens.css": "2d50dae6f16b173ad89bbd8378cb7be350dc5824d8991d2d6b40cac3456f1179"
   },
   "plugin": {
     "apiVersion": 1,

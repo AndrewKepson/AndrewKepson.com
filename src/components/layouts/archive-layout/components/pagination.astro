@@ -62,21 +62,29 @@ const showLast = Boolean(url.last && currentPage < lastPage)
   }
 
   .ak-pagination__btn {
-    background-color: var(--color-stone);
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-sm);
-    color: var(--color-ink);
+    color: var(--color-on-surface);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
     padding: 0.5rem 1rem;
-    transition: background-color var(--duration-fast) var(--easing-standard);
+    transition:
+      border-color var(--duration-fast) var(--easing-standard),
+      color var(--duration-fast) var(--easing-standard);
 
     &:hover {
-      background-color: var(--color-stone-600);
+      border-color: var(--color-accent);
+      color: var(--color-accent);
     }
   }
 
   .ak-pagination__status {
-    background-color: var(--color-slate);
+    background-color: var(--color-heading);
     border-radius: var(--radius-sm);
-    color: var(--color-offwhite);
+    color: var(--color-surface);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
     padding: 0.5rem 1rem;
   }
 </style>

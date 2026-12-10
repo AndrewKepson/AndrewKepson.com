@@ -320,6 +320,46 @@ export function processWpCodeSnippetBlock($: cheerio.CheerioAPI, el: unknown): P
   }
 }
 
+function inferLanguageFromCode(code: string): string | undefined {
+  const trimmed = code.trim()
+  if (!trimmed) {
+    return undefined
+  }
+  if (/^---\s*\n[\s\S]*?\n---/.test(trimmed)) {
+    return "astro"
+  }
+  if (/^(?:query|mutation|fragment)\s+\w*/m.test(trimmed) && /\{[\s\S]*\}/.test(trimmed)) {
+    return "graphql"
+  }
+  if (/^\s*[[{][\s\S]*"[^"]+"\s*:/.test(trimmed)) {
+    return "json"
+  }
+  if (/^(?:npm|pnpm|yarn|npx|git|curl|brew|astro)\s+/m.test(trimmed)) {
+    return "bash"
+  }
+  if (
+    /(?:^|\n)\s*(?:import\s+.+\s+from|export\s+(?:default|const|async|function|interface|type)|interface\s+\w+|type\s+\w+\s*=)/.test(
+      trimmed,
+    )
+  ) {
+    return "typescript"
+  }
+  if (
+    /(?:^|\n)\s*(?:const|let|var|function|async\s+function|document\.|window\.|console\.)/.test(
+      trimmed,
+    )
+  ) {
+    return "javascript"
+  }
+  if (/<\/?[a-z][\w-]*[\s>]/i.test(trimmed)) {
+    return "html"
+  }
+  if (/[.#@:a-z][\w-]*\s*\{[\s\S]*?:[\s\S]*?;\s*\}/i.test(trimmed)) {
+    return "css"
+  }
+  return undefined
+}
+
 export function processWpCodeBlock($: cheerio.CheerioAPI, el: unknown): ParsedNode {
   const codeEl = $(el as any)
     .find("code")
@@ -328,17 +368,19 @@ export function processWpCodeBlock($: cheerio.CheerioAPI, el: unknown): ParsedNo
   // remove highlighting spans and decode entities
   const rawHtml = codeEl.html() ?? ""
   const cleanText = cheerio.load(`<div>${rawHtml}</div>`)("div").text()
+  const trimmedCode = cleanText.trim()
 
   const normalizedLanguage =
     extractLanguage(codeEl) ??
     extractLanguage($(el as any)) ??
     inferLanguageFromTitle($(el as any).attr("title")) ??
-    inferLanguageFromTitle(codeEl.attr("title"))
+    inferLanguageFromTitle(codeEl.attr("title")) ??
+    inferLanguageFromCode(trimmedCode)
 
   return {
     type: "code",
     html: $.html(el as any),
-    code: cleanText.trim(),
+    code: trimmedCode,
     codeLanguage: normalizedLanguage,
   }
 }

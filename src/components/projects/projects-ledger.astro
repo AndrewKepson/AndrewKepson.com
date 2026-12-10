@@ -1,0 +1,300 @@
+---
+import type { CollectionEntry } from "astro:content"
+
+interface Props {
+  projects: CollectionEntry<"projects">[]
+  enableFilter?: boolean
+}
+
+const { projects, enableFilter = false } = Astro.props as Props
+
+const sortedProjects = [...projects].sort((a, b) => a.data.order - b.data.order)
+const categories = [
+  "All",
+  ...Array.from(new Set(sortedProjects.map((project) => project.data.category))),
+]
+---
+
+<div class="ak-projects-ledger" x-data={enableFilter ? "{ activeCategory: 'All' }" : undefined}>
+  {
+    enableFilter && categories.length > 2 && (
+      <fieldset class="ak-projects-ledger__filters">
+        <legend class="sr-only">Filter projects by category</legend>
+        {categories.map((category) => (
+          <button
+            type="button"
+            class="ak-projects-ledger__filter"
+            x-on:click={`activeCategory = '${category}'`}
+            x-bind:class={`activeCategory === '${category}' ? 'ak-projects-ledger__filter--active' : ''`}
+            x-bind:aria-pressed={`(activeCategory === '${category}').toString()`}
+          >
+            {category}
+          </button>
+        ))}
+      </fieldset>
+    )
+  }
+
+  <ol class="ak-projects-ledger__list ak-stagger">
+    {
+      sortedProjects.map((project, index) => {
+        const num = String(index + 1).padStart(2, "0")
+        const href = `/projects/${project.id}/`
+        return (
+          <li
+            class="ak-project-row"
+            x-show={
+              enableFilter
+                ? `activeCategory === 'All' || activeCategory === '${project.data.category}'`
+                : undefined
+            }
+          >
+            <div class="ak-project-row__meta">
+              <span class="ak-project-row__num">{num}</span>
+              <span class="ak-project-row__year">{project.data.year}</span>
+              <span
+                class:list={[
+                  "ak-tag",
+                  (project.data.status === "Live" || project.data.status === "Open Source") &&
+                    "ak-tag--accent",
+                ]}
+              >
+                {project.data.status}
+              </span>
+            </div>
+
+            <div class="ak-project-row__body">
+              <div class="ak-project-row__head">
+                <h3 class="ak-project-row__title">
+                  <a href={href} class="ak-project-row__title-link">
+                    {project.data.title}
+                  </a>
+                </h3>
+                <span class="ak-project-row__category">{project.data.category}</span>
+              </div>
+
+              <p class="ak-project-row__summary">{project.data.summary}</p>
+
+              <div class="ak-project-row__footer">
+                <ul class="ak-project-row__stack" aria-label="Technologies used">
+                  {project.data.stack.map((tech) => (
+                    <li class="ak-tag">{tech}</li>
+                  ))}
+                </ul>
+
+                <div class="ak-project-row__links">
+                  {project.data.repoUrl && (
+                    <a
+                      href={project.data.repoUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="ak-project-row__action"
+                    >
+                      GitHub &nearr;
+                    </a>
+                  )}
+                  {project.data.liveUrl && (
+                    <a
+                      href={project.data.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="ak-project-row__action"
+                    >
+                      Live &nearr;
+                    </a>
+                  )}
+                  <a href={href} class="ak-project-row__action ak-project-row__action--primary">
+                    Details &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
+          </li>
+        )
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  .ak-projects-ledger {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .ak-projects-ledger__filters {
+    border: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ak-projects-ledger__filter {
+    background-color: transparent;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    padding: 0.45rem 0.85rem;
+    transition:
+      background-color var(--duration-fast) var(--easing-standard),
+      border-color var(--duration-fast) var(--easing-standard),
+      color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      border-color: var(--color-border);
+      color: var(--color-heading);
+    }
+  }
+
+  .ak-projects-ledger__filter--active {
+    background-color: var(--color-heading);
+    border-color: var(--color-heading);
+    color: var(--color-surface);
+
+    &:hover {
+      color: var(--color-surface);
+    }
+  }
+
+  .ak-projects-ledger__list {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ak-project-row {
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+    padding: 2rem 0.5rem;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      background-color: color-mix(in oklch, var(--color-surface-muted) 60%, transparent);
+    }
+
+    @media (min-width: 48rem) {
+      gap: 2.5rem;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      padding-inline: 1rem;
+    }
+  }
+
+  .ak-project-row__meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+
+    @media (min-width: 48rem) {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+
+  .ak-project-row__num {
+    color: var(--color-warm-accent);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .ak-project-row__year {
+    color: var(--color-ink-300);
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+  }
+
+  .ak-project-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .ak-project-row__head {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    justify-content: space-between;
+  }
+
+  .ak-project-row__title {
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .ak-project-row__title-link {
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .ak-project-row__category {
+    color: var(--color-ink-300);
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ak-project-row__summary {
+    color: var(--color-text-muted);
+    max-width: 62ch;
+  }
+
+  .ak-project-row__footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    justify-content: space-between;
+    padding-top: 0.25rem;
+  }
+
+  .ak-project-row__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .ak-project-row__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .ak-project-row__action {
+    color: var(--color-text-muted);
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
+    transition:
+      color var(--duration-fast) var(--easing-standard),
+      transform var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+      transform: translateX(2px);
+    }
+  }
+
+  .ak-project-row__action--primary {
+    color: var(--color-heading);
+    font-weight: 500;
+  }
+</style>

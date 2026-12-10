@@ -31,17 +31,19 @@ const { headings } = Astro.props as TableOfContentsProps
   }
 
   .ak-toc__heading {
-    color: var(--color-slate);
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
+    color: var(--color-heading-muted);
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .ak-toc__list {
     border-left: 1px solid var(--color-border-subtle);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
 
   .ak-toc__item {
@@ -60,13 +62,13 @@ const { headings } = Astro.props as TableOfContentsProps
 
     &:hover,
     &:focus-visible {
-      border-left-color: var(--color-slate);
-      color: var(--color-slate);
+      border-left-color: var(--color-accent);
+      color: var(--color-heading);
     }
   }
 
   .ak-toc :global(.ak-toc__link--h2) {
-    color: var(--color-ink);
+    color: var(--color-on-surface);
     font-family: var(--font-display);
     font-size: 0.9375rem;
     font-weight: 500;

@@ -1,0 +1,191 @@
+---
+import { getCollection, render } from "astro:content"
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects")
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }))
+}
+
+const { project } = Astro.props
+const { Content } = await render(project)
+---
+
+<PrimaryLayout
+  title={`${project.data.title} — Andrew Kepson`}
+  description={project.data.summary}
+  canonical={`/projects/${project.id}/`}
+  noIndex={project.data.placeholder}
+>
+  <article class="ak-project-detail">
+    <Container class="ak-project-detail__container">
+      <nav class="ak-project-detail__crumb" aria-label="Breadcrumb">
+        <a href="/projects/" class="ak-section-bar__link">&larr; All Projects</a>
+      </nav>
+
+      <header class="ak-project-detail__header">
+        <span class="ak-eyebrow">
+          {project.data.category} · {project.data.year}
+        </span>
+        <h1>{project.data.title}</h1>
+        <p class="ak-project-detail__summary">{project.data.summary}</p>
+      </header>
+
+      <div class="ak-project-detail__grid">
+        <aside class="ak-project-detail__rail" aria-label="Project details">
+          <dl class="ak-project-detail__dl">
+            <div class="ak-project-detail__fact">
+              <dt>Status</dt>
+              <dd>{project.data.status}</dd>
+            </div>
+            <div class="ak-project-detail__fact">
+              <dt>Year</dt>
+              <dd>{project.data.year}</dd>
+            </div>
+            <div class="ak-project-detail__fact">
+              <dt>Stack</dt>
+              <dd class="ak-project-detail__stack">
+                {project.data.stack.map((item) => <span class="ak-tag">{item}</span>)}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="ak-project-detail__links">
+            {
+              project.data.repoUrl && (
+                <a
+                  href={project.data.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="button-base button-secondary"
+                >
+                  View on GitHub &nearr;
+                </a>
+              )
+            }
+            {
+              project.data.liveUrl && (
+                <a
+                  href={project.data.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="button-base button-primary"
+                >
+                  Visit Live Site &nearr;
+                </a>
+              )
+            }
+            {
+              project.data.articleUrl && (
+                <a href={project.data.articleUrl} class="button-base button-outline">
+                  Read Related Essay &rarr;
+                </a>
+              )
+            }
+          </div>
+        </aside>
+
+        <div class="ak-prose ak-project-detail__prose">
+          <Content />
+        </div>
+      </div>
+    </Container>
+  </article>
+</PrimaryLayout>
+
+<style>
+  .ak-project-detail {
+    padding-block: 3.5rem var(--space-section);
+  }
+
+  .ak-project-detail__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .ak-project-detail__header {
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .ak-project-detail__summary {
+    font-size: 1.1875rem;
+    max-width: 60ch;
+  }
+
+  .ak-project-detail__grid {
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 64rem) {
+      gap: 4.5rem;
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+  }
+
+  .ak-project-detail__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    @media (min-width: 64rem) {
+      align-self: start;
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .ak-project-detail__dl {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ak-project-detail__fact {
+    border-bottom: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding-block: 1rem;
+
+    & dt {
+      color: var(--color-ink-300);
+      font-family: var(--font-code);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    & dd {
+      color: var(--color-on-surface);
+      font-size: 0.9375rem;
+    }
+  }
+
+  .ak-project-detail__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.2rem;
+  }
+
+  .ak-project-detail__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ak-project-detail__prose {
+    margin-inline: 0;
+  }
+</style>

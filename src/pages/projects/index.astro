@@ -1,0 +1,93 @@
+---
+import { getCollection } from "astro:content"
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import ProjectsLedger from "@components/projects/projects-ledger.astro"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+
+const projects = await getCollection("projects")
+const hasPlaceholders = projects.some((project) => project.data.placeholder)
+---
+
+<PrimaryLayout
+  title="Projects — Andrew Kepson"
+  description="Public projects, creative systems, and web engineering experiments built by Andrew Kepson."
+  canonical="/projects/"
+  noIndex={hasPlaceholders}
+>
+  <section class="ak-projects-page">
+    <Container class="ak-projects-page__container">
+      {
+        hasPlaceholders && (
+          <aside class="ak-preview-banner" role="note">
+            <span class="ak-eyebrow">Preview Route · Unpublished Placeholder Content</span>
+            <p class="ak-preview-banner__copy">
+              This page is marked <code>noindex</code> and hidden from primary navigation while
+              open-source repositories are being prepared for public release. Drop real Markdown
+              files into <code>src/content/projects/</code> and toggle <code>FEATURE_FLAGS</code> in{" "}
+              <code>src/lib/store.ts</code> when ready to publish.
+            </p>
+          </aside>
+        )
+      }
+
+      <header class="ak-projects-page__header">
+        <span class="ak-eyebrow">01 · Selected Work &amp; Systems</span>
+        <h1>Projects</h1>
+        <p class="ak-projects-page__intro">
+          Web platforms, agentic publishing experiments, and creative systems I build and maintain.
+        </p>
+      </header>
+
+      <ProjectsLedger projects={projects} enableFilter={true} />
+    </Container>
+  </section>
+</PrimaryLayout>
+
+<style>
+  .ak-projects-page {
+    padding-block: var(--space-section);
+  }
+
+  .ak-projects-page__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .ak-preview-banner {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .ak-preview-banner__copy {
+    font-size: 0.9375rem;
+    max-width: 72ch;
+
+    & code {
+      background-color: var(--color-code-bg);
+      border-radius: var(--radius-sm);
+      color: var(--color-code-ink);
+      font-family: var(--font-code);
+      font-size: 0.82em;
+      padding: 0.1rem 0.35rem;
+    }
+  }
+
+  .ak-projects-page__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 48rem;
+  }
+
+  .ak-projects-page__intro {
+    font-size: 1.125rem;
+    max-width: 58ch;
+  }
+</style>

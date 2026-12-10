@@ -5,6 +5,16 @@ export const isProduction = import.meta.env.PROD
 
 export const siteUrl = import.meta.env.SITE
 
+/**
+ * Flip these to `true` once open-source projects are published publicly.
+ * The `/projects/` preview route and components remain available directly at `/projects/`
+ * with `noIndex` enabled while placeholder entries are in place.
+ */
+export const FEATURE_FLAGS = {
+  showProjectsInNav: true,
+  showProjectsOnHome: true,
+} as const
+
 export const SOCIAL_LINKS = {
   x: "https://x.com/intent/follow?screen_name=AndrewKepson",
   linkedin: "https://www.linkedin.com/in/andrewkepson/",
