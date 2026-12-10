@@ -1,22 +1,17 @@
 {
-  "extends": "astro/tsconfigs/base",
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@images/*": [
-        "src/assets/images/*"
-      ],
-      "@components/*": [
-        "src/components/*"
-      ],
-      "@icons/*": [
-        "src/assets/icons/*"
-      ],
-      "@lib/*": [
-        "src/lib/*"
-      ]
-    },
-    "jsx": "react-jsx",
-    "jsxImportSource": "react"
+      "@images/*": ["src/assets/images/*"],
+      "@components/*": ["src/components/*"],
+      "@icons/*": ["src/assets/icons/*"],
+      "@lib/*": ["src/lib/*"],
+      "@styles/*": ["src/styles/*"],
+      "@assets/*": ["src/assets/*"],
+      "@generated/*": ["generated/*"]
+    }
   }
 }

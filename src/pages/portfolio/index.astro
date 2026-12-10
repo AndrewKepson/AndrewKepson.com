@@ -1,36 +1,87 @@
 ---
-import { allWordPressPages } from "@lib/store";
-
-import PrimaryLayout from "@components/layouts/primary-layout.astro";
-import PortfolioCard from "./_components/PortfolioCard.astro";
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import { allWordPressPages } from "@lib/store"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+import PortfolioCard from "./_components/PortfolioCard.astro"
 
 const portfolioCardsData = [
-	{
-		portfolio: `Development`,
-		description: `I build websites and web applications. My primary technologies are
-        TypeScript, Astro, React, and Tailwind CSS.`,
-		link: `/development/`,
-	},
-	{
-		portfolio: `Blog`,
-		description: `Writing was my first love. I'm interested in topics in blockchain, digital marketing, and web development.`,
-		link: `/blog/`,
-	},
-];
+  {
+    portfolio: "Development",
+    description:
+      "I build websites and web applications. My primary technologies are TypeScript, Astro, React, and modern CSS.",
+    link: "/development/",
+  },
+  {
+    portfolio: "Blog",
+    description:
+      "Writing was my first love. I'm interested in topics in blockchain, digital marketing, and web development.",
+    link: "/blog/",
+  },
+]
 
-const pageData = allWordPressPages.find((page) => page.slug === "portfolio");
+const pageData = allWordPressPages.find((page) => page.slug === "portfolio")
 ---
 
-<PrimaryLayout title={pageData?.seo?.title} description={pageData?.seo?.description} canonical="/portfolio/">
-	<div class="flex flex-wrap justify-center">
-		{
-			portfolioCardsData.map((portfolioCard) => (
-				<PortfolioCard
-					portfolio={portfolioCard?.portfolio}
-					description={portfolioCard?.description}
-					link={portfolioCard?.link}
-				/>
-			))
-		}
-	</div>
+<PrimaryLayout
+  title={pageData?.seo?.title ?? "Portfolio — Andrew Kepson"}
+  description={pageData?.seo?.description ??
+    "Development work and writing portfolio by Andrew Kepson."}
+  canonical="/portfolio/"
+>
+  <section class="ak-portfolio-page">
+    <Container class="ak-portfolio-page__container">
+      <header class="ak-portfolio-page__header">
+        <h1>Portfolio</h1>
+        <p class="ak-portfolio-page__intro">
+          Selected work across software engineering, web architecture, and technical writing.
+        </p>
+      </header>
+      <div class="ak-portfolio-page__grid">
+        {
+          portfolioCardsData.map((portfolioCard) => (
+            <PortfolioCard
+              portfolio={portfolioCard.portfolio}
+              description={portfolioCard.description}
+              link={portfolioCard.link}
+            />
+          ))
+        }
+      </div>
+    </Container>
+  </section>
 </PrimaryLayout>
+
+<style>
+  .ak-portfolio-page {
+    padding-block: var(--space-section);
+  }
+
+  .ak-portfolio-page__container {
+    --rrb-container-max-inline-size: 64rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .ak-portfolio-page__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .ak-portfolio-page__intro {
+    margin-inline: auto;
+    max-width: 56ch;
+  }
+
+  .ak-portfolio-page__grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

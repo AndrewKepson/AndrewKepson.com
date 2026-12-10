@@ -1,107 +1,251 @@
 ---
-import { getCollection } from "astro:content";
-import { formatDate } from "@lib/functions";
-import { Image } from "astro:assets";
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import Button from "@components/ui/buttons/button.astro"
+import { formatDate, sortPostsByDate } from "@lib/functions"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 
-import PrimaryLayout from "@components/layouts/primary-layout.astro";
-import Button from "@components/ui/buttons/button.astro";
-
-const posts = await getCollection("posts");
-const latestPosts = posts.slice(0, 3).map((post) => post.data);
+const posts = sortPostsByDate(await getCollection("posts"))
+const latestPosts = posts.slice(0, 3).map((post) => post.data)
 ---
 
 <PrimaryLayout
-	title="Thank You for Contacting Andrew Kepson!"
-	description="Thank you for contacting Andrew Kepson! Please allow 24-48 hours for a response."
-	canonical="/contact/thank-you/"
-	noIndex
+  title="Thank You for Contacting Andrew Kepson!"
+  description="Thank you for contacting Andrew Kepson! Please allow 24-48 hours for a response."
+  canonical="/contact/thank-you/"
+  noIndex
 >
-	<section class="relative h-[60vh] min-h-[420px] overflow-hidden">
-		<Image
-			src={import("@images/stock/reymark-franke-colorado-meadow.jpeg")}
-			alt="Vail, Colorado"
-			loading="eager"
-			quality={90}
-			class="h-full w-full object-cover brightness-[0.85]"
-		/>
-		<div class="from-secondary-900/60 via-secondary-900/20 absolute inset-0 bg-gradient-to-t to-transparent"></div>
-		<div class="absolute inset-0 flex items-center justify-center px-8 text-center">
-			<div class="max-w-4xl">
-				<h1 class="font-display text-offwhite-500 text-4xl leading-tight font-semibold md:text-6xl">
-					Thank you for contacting me
-				</h1>
-				<p class="font-body text-offwhite-600 mt-4 text-lg leading-relaxed md:text-xl">
-					I’ve received your message and I’ll be in touch soon.
-				</p><a href="/" class="button-base theme-transition button-secondary mt-8 inline-block">
-					Back to Home
-				</a>
-			</div>
-		</div>
-	</section><section class="px-8 py-16">
-		<div class="mx-auto max-w-3xl space-y-4 text-center">
-			<h2 class="font-display text-secondary-500 text-2xl font-semibold md:text-3xl">I’ll get in touch soon</h2>
-			<p class="font-body text-ink-400 text-lg leading-relaxed">
-				In the meantime, here are a few recent essays and projects you might enjoy. They reflect the same
-				principles I bring to every collaboration — clarity, craft, and calm structure.
-			</p>
-		</div>
-	</section><section class="px-8 py-6">
-		<div class="mx-auto max-w-7xl space-y-8">
-			<header class="flex items-end justify-between">
-				<h3 class="font-display text-secondary-500 text-2xl font-semibold md:text-3xl">
-					Latest from the Blog
-				</h3><a
-					href="/blog/"
-					class="font-display text-secondary-500 hover:text-quaternary-700 text-sm underline-offset-4 transition-colors hover:underline"
-				>
-					View all →
-				</a>
-			</header>
-			<div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
-				{
-					latestPosts.map((post) => (
-						<article class="group bg-offwhite-500 overflow-hidden rounded-[12px] shadow-md transition-all duration-300 hover:shadow-lg">
-							<a href={post.uri}>
-								<Image
-									src={post.featuredImage?.url}
-									alt={post.featuredImage?.altText}
-									height={240}
-									width={800}
-									loading="eager"
-									class="img-card h-[24rem] w-full object-cover"
-								/>
-								<div class="space-y-3 p-8">
-									<>
-										<time class="font-body text-ink-300 block text-xs">
-											{formatDate(post.date, "readable")}
-										</time>
-										<a
-											href={post.uri}
-											class="group-hover:text-secondary-400 block transition-colors"
-										>
-											<h4 class="font-display text-secondary-500 text-xl leading-snug">
-												{post.title}
-											</h4>
-										</a>
-									</>
-									<>
-										<p class="font-body text-ink-400 text-sm leading-relaxed">{post.excerpt}</p>
-										<a
-											href={post.uri}
-											class="font-display text-secondary-500 hover:text-quaternary-700 text-sm underline-offset-4 transition-colors hover:underline"
-										>
-											Read More
-										</a>
-									</>
-								</div>
-							</a>
-						</article>
-					))
-				}
-			</div>
-			<div class="pt-4 text-center">
-				<Button href="/blog/" text="Explore the Blog" variant="secondary" />
-			</div>
-		</div>
-	</section>
+  <section class="ak-thank-you-hero">
+    <Image
+      src={import("@images/stock/reymark-franke-colorado-meadow.jpeg")}
+      alt="Vail, Colorado"
+      loading="eager"
+      quality={90}
+      class="ak-thank-you-hero__bg"
+    />
+    <div class="ak-thank-you-hero__scrim" aria-hidden="true"></div>
+    <div class="ak-thank-you-hero__overlay">
+      <div class="ak-thank-you-hero__inner">
+        <h1 class="ak-thank-you-hero__title">Thank you for contacting me</h1>
+        <p class="ak-thank-you-hero__copy">I’ve received your message and I’ll be in touch soon.</p>
+        <a href="/" class="button-base button-secondary ak-thank-you-hero__cta">Back to Home</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ak-thank-you-intro">
+    <Container class="ak-thank-you-intro__container">
+      <h2>I’ll get in touch soon</h2>
+      <p>
+        In the meantime, here are a few recent essays and projects you might enjoy. They reflect the
+        same principles I bring to every collaboration — clarity, craft, and calm structure.
+      </p>
+    </Container>
+  </section>
+
+  <section class="ak-thank-you-posts">
+    <Container class="ak-thank-you-posts__container">
+      <header class="ak-thank-you-posts__header">
+        <h3>Latest from the Blog</h3>
+        <a href="/blog/" class="ak-link">View all &rarr;</a>
+      </header>
+      <div class="ak-thank-you-posts__grid">
+        {
+          latestPosts.map((post) => (
+            <article class="ak-thank-you-card">
+              {post.featuredImage?.url && (
+                <a
+                  href={post.uri}
+                  class="ak-thank-you-card__media"
+                  aria-label={`Read ${post.title}`}
+                >
+                  <Image
+                    src={post.featuredImage.url}
+                    alt={post.featuredImage.altText || post.title}
+                    height={320}
+                    width={640}
+                    loading="lazy"
+                    class="ak-thank-you-card__img"
+                  />
+                </a>
+              )}
+              <div class="ak-thank-you-card__body">
+                <time class="ak-thank-you-card__date" datetime={formatDate(post.date, "ISO")}>
+                  {formatDate(post.date, "readable")}
+                </time>
+                <a href={post.uri} class="ak-thank-you-card__title-link">
+                  <h4 class="ak-thank-you-card__title">{post.title}</h4>
+                </a>
+                {/* rr-safe-html: rendered WordPress post excerpt */}
+                <div class="ak-thank-you-card__excerpt" set:html={post.excerpt} />
+                <a href={post.uri} class="ak-link ak-thank-you-card__more">
+                  Read More
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <div class="ak-thank-you-posts__cta">
+        <Button href="/blog/" text="Explore the Blog" variant="secondary" />
+      </div>
+    </Container>
+  </section>
 </PrimaryLayout>
+
+<style>
+  .ak-thank-you-hero {
+    height: 60vh;
+    min-height: 26rem;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ak-thank-you-hero__bg {
+    filter: brightness(0.82);
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .ak-thank-you-hero__scrim {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklch, var(--color-slate-900) 72%, transparent),
+      color-mix(in oklch, var(--color-slate-900) 28%, transparent) 55%,
+      transparent
+    );
+    inset: 0;
+    position: absolute;
+  }
+
+  .ak-thank-you-hero__overlay {
+    align-items: center;
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: 2rem;
+    position: absolute;
+    text-align: center;
+  }
+
+  .ak-thank-you-hero__inner {
+    max-width: 52rem;
+  }
+
+  .ak-thank-you-hero__title {
+    color: var(--color-offwhite);
+  }
+
+  .ak-thank-you-hero__copy {
+    color: var(--color-offwhite-600);
+    font-size: 1.1875rem;
+    margin-top: 1rem;
+  }
+
+  .ak-thank-you-hero__cta {
+    margin-top: 2rem;
+  }
+
+  .ak-thank-you-intro {
+    padding-block: 4rem 2rem;
+    text-align: center;
+  }
+
+  .ak-thank-you-intro__container {
+    --rrb-container-max-inline-size: var(--layout-content);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ak-thank-you-posts {
+    padding-block: 2rem var(--space-section);
+  }
+
+  .ak-thank-you-posts__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .ak-thank-you-posts__header {
+    align-items: baseline;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .ak-thank-you-posts__grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 48rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 64rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ak-thank-you-card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ak-thank-you-card__media {
+    display: block;
+    overflow: hidden;
+  }
+
+  .ak-thank-you-card__img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .ak-thank-you-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.75rem;
+  }
+
+  .ak-thank-you-card__date {
+    color: var(--color-ink-300);
+    font-size: 0.8125rem;
+  }
+
+  .ak-thank-you-card__title {
+    color: var(--color-slate);
+    font-size: 1.25rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .ak-thank-you-card__excerpt {
+    font-size: 0.9375rem;
+
+    & :global(p) {
+      font-size: inherit;
+    }
+  }
+
+  .ak-thank-you-card__more {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    margin-top: auto;
+  }
+
+  .ak-thank-you-posts__cta {
+    text-align: center;
+  }
+</style>

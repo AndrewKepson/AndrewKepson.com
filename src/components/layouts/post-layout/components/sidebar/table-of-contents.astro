@@ -1,23 +1,83 @@
 ---
+import type { TocHeading } from "@lib/functions"
+
 interface TableOfContentsProps {
-	headings: { heading: string; key: number; classes: string; slug: string }[];
+  headings: TocHeading[]
 }
 
-const { headings } = Astro.props as TableOfContentsProps;
+const { headings } = Astro.props as TableOfContentsProps
 ---
 
-<!-- Table of Contents -->
-<nav class="space-y-4" aria-label="Table of Contents">
-	<h2 class="font-display text-secondary-500 text-xl font-semibold">On This Page</h2>
-	<ul class="font-body text-ink-400 space-y-2 text-sm leading-relaxed">
-		{
-			headings.map((heading) => (
-				<li>
-					<a href={`#${heading.slug}`} class={heading.classes}>
-						{heading.heading}
-					</a>
-				</li>
-			))
-		}
-	</ul>
+<nav class="ak-toc" aria-label="Table of Contents">
+  <h2 class="ak-toc__heading">On This Page</h2>
+  <ul class="ak-toc__list">
+    {
+      headings.map((heading) => (
+        <li class="ak-toc__item">
+          <a href={`#${heading.slug}`} class={heading.classes}>
+            {heading.heading}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </nav>
+
+<style>
+  .ak-toc {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ak-toc__heading {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .ak-toc__list {
+    border-left: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ak-toc__item {
+    list-style: none;
+  }
+
+  .ak-toc :global(.ak-toc__link) {
+    border-left: 2px solid transparent;
+    color: var(--color-text-muted);
+    display: block;
+    line-height: 1.45;
+    margin-left: -1px;
+    transition:
+      border-color var(--duration-fast) var(--easing-standard),
+      color var(--duration-fast) var(--easing-standard);
+
+    &:hover,
+    &:focus-visible {
+      border-left-color: var(--color-slate);
+      color: var(--color-slate);
+    }
+  }
+
+  .ak-toc :global(.ak-toc__link--h2) {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    padding: 0.25rem 0 0.25rem 1rem;
+  }
+
+  .ak-toc :global(.ak-toc__link--h3) {
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 400;
+    padding: 0.2rem 0 0.2rem 1.75rem;
+  }
+</style>

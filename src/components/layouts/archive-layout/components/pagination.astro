@@ -1,44 +1,82 @@
 ---
-import type { PaginationState } from "@lib/types";
+import type { PaginationState } from "@lib/types"
 
 interface PaginationProps {
-	page: PaginationState;
+  page: PaginationState
 }
 
-const { page } = Astro.props as PaginationProps;
+const { page } = Astro.props as PaginationProps
 
-const { currentPage, lastPage, url } = page;
-const showFirst = Boolean(url.first && currentPage > 2);
-const showPrev = Boolean(url.prev && currentPage > 1);
-const showNext = Boolean(url.next && currentPage < lastPage);
-const showLast = Boolean(url.last && currentPage < lastPage);
+const { currentPage, lastPage, url } = page
+const showFirst = Boolean(url.first && currentPage > 2)
+const showPrev = Boolean(url.prev && currentPage > 1)
+const showNext = Boolean(url.next && currentPage < lastPage)
+const showLast = Boolean(url.last && currentPage < lastPage)
 ---
 
-<nav
-	class="border-secondary-100 flex flex-wrap items-center justify-center gap-3 border-t pt-12 text-sm"
-	aria-label="Pagination"
->
-	{showFirst && (
-		<a href={url.first} class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-4 py-2 transition">
-			First
-		</a>
-	)}
-	{showPrev && (
-		<a href={url.prev} class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-4 py-2 transition">
-			← Prev
-		</a>
-	)}
-	<span class="bg-secondary-500 text-offwhite-500 rounded-[6px] px-4 py-2">
-		Page {currentPage} of {lastPage}
-	</span>
-	{showNext && (
-		<a href={url.next} class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-4 py-2 transition">
-			Next →
-		</a>
-	)}
-	{showLast && (
-		<a href={url.last} class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-4 py-2 transition">
-			Last
-		</a>
-	)}
+<nav class="ak-pagination" aria-label="Pagination">
+  {
+    showFirst && url.first && (
+      <a href={url.first} class="ak-pagination__btn">
+        First
+      </a>
+    )
+  }
+  {
+    showPrev && url.prev && (
+      <a href={url.prev} class="ak-pagination__btn">
+        &larr; Prev
+      </a>
+    )
+  }
+  <span class="ak-pagination__status" aria-current="page">
+    Page {currentPage} of {lastPage}
+  </span>
+  {
+    showNext && url.next && (
+      <a href={url.next} class="ak-pagination__btn">
+        Next &rarr;
+      </a>
+    )
+  }
+  {
+    showLast && url.last && (
+      <a href={url.last} class="ak-pagination__btn">
+        Last
+      </a>
+    )
+  }
 </nav>
+
+<style>
+  .ak-pagination {
+    align-items: center;
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    gap: 0.75rem;
+    justify-content: center;
+    padding-top: 3rem;
+  }
+
+  .ak-pagination__btn {
+    background-color: var(--color-stone);
+    border-radius: var(--radius-sm);
+    color: var(--color-ink);
+    padding: 0.5rem 1rem;
+    transition: background-color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      background-color: var(--color-stone-600);
+    }
+  }
+
+  .ak-pagination__status {
+    background-color: var(--color-slate);
+    border-radius: var(--radius-sm);
+    color: var(--color-offwhite);
+    padding: 0.5rem 1rem;
+  }
+</style>

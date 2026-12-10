@@ -1,0 +1,22 @@
+{
+  "designDigest": "f7996661ced1f6fabd0755ddcb02472404fa5e2b327c63668e6285844058788d",
+  "generator": {
+    "package": "@redrockswebdevelopment/design-md-style-generator",
+    "version": "0.5.0"
+  },
+  "optionsDigest": "289092c852eaf22533f83150a889b7721942be6864ce7412eca394bdefeb6840",
+  "outputs": {
+    "tokens.css": "7009bdbb89ab8b6d579d9217fe2da994393e23154c32c12cd2f083fa5d9b3ba1"
+  },
+  "plugin": {
+    "apiVersion": 1,
+    "id": "css",
+    "outputSchemaVersion": 2,
+    "package": "@redrockswebdevelopment/css-theme-design",
+    "version": "0.5.0"
+  },
+  "schemaVersion": 1,
+  "validation": {
+    "googleDesignMd": "0.4.0"
+  }
+}

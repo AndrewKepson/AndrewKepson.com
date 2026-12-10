@@ -1,50 +1,109 @@
 ---
-import type { HeadingProps } from "@lib/types";
-
-import Heading from "@components/ui/typography/heading.astro";
+import Heading from "@components/ui/typography/heading.astro"
+import type { HeadingProps } from "@lib/types"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 
 export interface TimelineItem {
-	title: string;
-	date: string;
-	description: string;
+  title: string
+  date: string
+  description: string
 }
 
 export interface TimelineProps {
-	heading?: HeadingProps;
-	items: TimelineItem[];
+  heading?: HeadingProps
+  items: TimelineItem[]
 }
 
-const { heading, items } = Astro.props as TimelineProps;
+const { heading, items } = Astro.props as TimelineProps
 ---
 
-<section class:list={["component-timeline", "bg-primary-500/50 px-8 py-24"]}>
-	<div class="mx-auto max-w-5xl">
-		{
-			heading && (
-				<Heading
-					level={2}
-					text={heading?.text}
-					class:list={[
-						"font-display text-secondary-500 mb-16 text-center text-3xl font-semibold",
-						heading?.class,
-					]}
-				/>
-			)
-		}
-		<div class="border-secondary-200 relative ml-4 space-y-12 border-l">
-			<!-- Item -->
-			{
-				items.map((item) => (
-					<div class="relative pl-8">
-						<div class="bg-secondary-500 absolute top-0 -left-[9px] h-4 w-4 rounded-full" />
-						<>
-							<h3 class="font-display text-secondary-500 text-xl font-semibold" set:html={item.title} />
-							<span class="font-body text-ink-300 mb-3 block text-sm">{item.date}</span>
-						</>
-						<p class="font-body text-ink-400 max-w-prose leading-relaxed" set:html={item.description} />
-					</div>
-				))
-			}
-		</div>
-	</div>
+<section class="component-timeline ak-timeline">
+  <Container class="ak-timeline__container">
+    {
+      heading && (
+        <Heading
+          level={2}
+          text={heading.text}
+          class:list={["ak-timeline__heading", heading.class]}
+        />
+      )
+    }
+    <ol class="ak-timeline__list">
+      {
+        items.map((item) => (
+          <li class="ak-timeline__item">
+            <span class="ak-timeline__dot" aria-hidden="true" />
+            {/* rr-safe-html: static authored career timeline item title */}
+            <h3 class="ak-timeline__title" set:html={item.title} />
+            <span class="ak-timeline__date">{item.date}</span>
+            {/* rr-safe-html: static authored career timeline item description */}
+            <p class="ak-timeline__description" set:html={item.description} />
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
 </section>
+
+<style>
+  .ak-timeline {
+    background-color: color-mix(in oklch, var(--color-stone) 48%, var(--color-offwhite));
+    padding-block: var(--space-section);
+    width: 100%;
+  }
+
+  .ak-timeline__container {
+    --rrb-container-max-inline-size: 64rem;
+  }
+
+  .ak-timeline__heading {
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .ak-timeline__list {
+    border-left: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-left: 0.75rem;
+    position: relative;
+  }
+
+  .ak-timeline__item {
+    padding-left: 2rem;
+    position: relative;
+  }
+
+  .ak-timeline__dot {
+    background-color: var(--color-slate);
+    border-radius: var(--radius-pill);
+    height: 1rem;
+    left: -0.53125rem;
+    position: absolute;
+    top: 0.25rem;
+    width: 1rem;
+  }
+
+  .ak-timeline__title {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .ak-timeline__date {
+    color: var(--color-ink-300);
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+    margin-top: 0.2rem;
+  }
+
+  .ak-timeline__description {
+    color: var(--color-text-muted);
+    max-width: 64ch;
+  }
+</style>

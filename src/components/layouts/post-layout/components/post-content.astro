@@ -1,165 +1,284 @@
 ---
-import type { BlogPost } from "@lib/types";
-import { parseHTML } from "@lib/render-wordpress-content/process-wordpress-html";
-import { Image } from "astro:assets";
-import RenderNode from "@lib/render-wordpress-content/render-wordpress-content-node.astro";
-import Heading from "@components/ui/typography/heading.astro";
-import { getHeadingsFromMarkdown } from "@lib/functions";
-import TableOfContents from "./sidebar/table-of-contents.astro";
-import ShareButtons from "./sidebar/share-buttons.astro";
-import SubscribeForm from "./sidebar/subscribe-form.astro";
-import RelatedPosts from "./sidebar/related-posts.astro";
+import { Image } from "astro:assets"
+import Heading from "@components/ui/typography/heading.astro"
+import { getHeadingsFromMarkdown } from "@lib/functions"
+import { parseHTML } from "@lib/render-wordpress-content/process-wordpress-html"
+import RenderNode from "@lib/render-wordpress-content/render-wordpress-content-node.astro"
+import type { BlogPost } from "@lib/types"
+import RelatedPosts from "./sidebar/related-posts.astro"
+import ShareButtons from "./sidebar/share-buttons.astro"
+import SubscribeForm from "./sidebar/subscribe-form.astro"
+import TableOfContents from "./sidebar/table-of-contents.astro"
 
 interface Props {
-	post: BlogPost["data"];
+  post: BlogPost["data"]
 }
 
-const { post } = Astro.props;
+const { post } = Astro.props
 
-const parsedHTML = parseHTML(post?.content);
-const headings = getHeadingsFromMarkdown(post?.content) ?? [];
+const parsedHTML = parseHTML(post?.content ?? "")
+const headings = getHeadingsFromMarkdown(post?.content ?? "")
 ---
 
-<article class="bg-offwhite-500 text-ink-500 w-full min-w-0" data-pagefind-body>
-	<!-- Hero -->
-	<header class="mx-auto max-w-5xl space-y-6 px-4 pt-28 pb-16 text-center sm:px-8 sm:pt-32">
-		<Heading
-			level={1}
-			text={post?.title}
-			class="text-secondary-500 text-3xl leading-tight font-semibold md:text-5xl lg:text-6xl"
-		/>
-		<!-- <p class="font-body text-ink-400 mx-auto max-w-prose text-lg leading-relaxed">
-			How restraint, purpose, and moral clarity form the invisible structures that hold civilization upright.
-		</p> -->
-		<div class="bg-secondary-500 mx-auto mt-8 h-[2px] w-20 opacity-30"></div>
-	</header>
-	<!-- Featured Image -->
-	<div class="relative mx-auto mb-24 max-w-6xl overflow-hidden rounded-[12px] px-4 sm:px-8">
-		<Image
-			src={post?.featuredImage?.url}
-			alt={post?.featuredImage?.altText}
-			width={1200}
-			height={700}
-			class="w-full rounded-[12px] object-cover brightness-[0.97] contrast-[1.03]"
-			loading="eager"
-			fetchpriority="high"
-			decoding="sync"
-		/>
-	</div>
-	{
-		headings.length > 0 && (
-			<div class="mx-auto mb-16 w-full max-w-3xl px-4 sm:px-8 lg:hidden">
-				<TableOfContents headings={headings} />
-			</div>
-		)
-	}
-	<!-- Body -->
-	<section
-		class="prose prose-p:font-body prose-p:text-ink-400 prose-p:text-lg prose-p:leading-relaxed prose-headings:font-display prose-h2:font-display prose-h2:text-secondary-500 prose-h2:mt-16 prose-h2:text-3xl prose-h2:leading-snug prose-h2:font-semibold prose-h3:text-secondary-500 prose-h3:text-2xl prose-h3:leading-snug prose-h3:font-medium prose-img:w-full prose-img:rounded-[12px] prose-img:object-cover prose-li:marker:text-secondary-500/50 prose-blockquote:font-body prose-blockquote:text-ink-400 prose-blockquote:bg-offwhite-500/40 prose-blockquote:[&_p]:font-body prose-blockquote:[&_cite]:font-display prose-blockquote:[&_cite]:text-secondary-400 prose-blockquote:border-secondary-500 prose-blockquote:my-8 prose-blockquote:rounded-[6px] prose-blockquote:rounded-l-[0px] prose-blockquote:border-l-4 prose-blockquote:py-4 prose-blockquote:pl-6 prose-blockquote:text-lg prose-blockquote:leading-relaxed prose-blockquote:italic prose-blockquote:[&_cite]:mt-3 prose-blockquote:[&_cite]:block prose-blockquote:[&_cite]:text-sm prose-blockquote:cite:not-italic prose-blockquote:p:italic [&_figure:is(.component-code-snippet) pre]:bg-transparent mx-auto max-w-3xl space-y-10 px-4 sm:px-8"
-	>
-		{parsedHTML.map((node) => <RenderNode node={node} />)}
-	</section>
+<article class="ak-post" data-pagefind-body>
+  <header class="ak-post__header">
+    <Heading level={1} text={post?.title} class="ak-post__title" />
+    <div class="ak-post__rule" aria-hidden="true"></div>
+  </header>
 
-	<!-- Author / Footer -->
-	<footer class="border-secondary-200 mt-24 space-y-4 border-t pt-12 pb-24 text-center">
-		<p class="font-body text-ink-300 text-sm tracking-wide uppercase">Written by</p>
-		<p class="font-display text-secondary-500 text-lg font-medium">Andrew Kepson</p>
-		<p class="font-body text-ink-400 text-sm">This post is powered by headless WordPress.</p>
-	</footer>
-	<div class="mx-auto max-w-3xl space-y-12 px-4 pb-24 sm:px-8 lg:hidden">
-		<ShareButtons post={post} />
-		<SubscribeForm />
-		<RelatedPosts post={post} />
-	</div>
-	<button
-		type="button"
-		class="scroll-to-top theme-transition bg-secondary-500 text-offwhite-500 focus-visible:outline-secondary-500 right-6 bottom-6 z-50 cursor-pointer rounded-full p-4 shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-		data-scroll-top
-		data-visible="false"
-		aria-label="Scroll to top"
-	>
-		<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-			<path d="M12 19V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-			></path>
-			<path
-				d="M5 12l7-7 7 7"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"></path>
-		</svg>
-		<span class="sr-only">Scroll to top</span>
-	</button>
-	<div aria-hidden="true" class="block h-1" data-scroll-top-sentinel></div>
+  {
+    post?.featuredImage?.url && (
+      <div class="ak-post__featured">
+        <Image
+          src={post.featuredImage.url}
+          alt={post.featuredImage.altText || post.title}
+          width={1200}
+          height={700}
+          class="ak-post__featured-img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+        />
+      </div>
+    )
+  }
+
+  {
+    headings.length > 0 && (
+      <div class="ak-post__mobile-toc">
+        <TableOfContents headings={headings} />
+      </div>
+    )
+  }
+
+  <section class="ak-prose ak-post__body">
+    {parsedHTML.map((node) => <RenderNode node={node} />)}
+  </section>
+
+  <footer class="ak-post__footer">
+    <p class="ak-post__author-eyebrow">Written by</p>
+    <p class="ak-post__author-name">Andrew Kepson</p>
+    <p class="ak-post__author-note">This post is powered by headless WordPress.</p>
+  </footer>
+
+  <div class="ak-post__mobile-rail">
+    <ShareButtons post={post} />
+    <SubscribeForm />
+    <RelatedPosts post={post} />
+  </div>
+
+  <button
+    type="button"
+    class="ak-scroll-top theme-transition"
+    data-scroll-top
+    data-visible="false"
+    aria-label="Scroll to top"
+  >
+    <svg class="ak-scroll-top__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 19V5"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+      <path
+        d="M5 12l7-7 7 7"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+    </svg>
+    <span class="sr-only">Scroll to top</span>
+  </button>
+  <div aria-hidden="true" class="ak-scroll-top__sentinel" data-scroll-top-sentinel></div>
 </article>
 
 <style>
-	.scroll-to-top {
-		position: fixed;
-		opacity: 0;
-		transform: translateY(12px);
-		pointer-events: none;
-		transition:
-			opacity 0.3s ease,
-			transform 0.3s ease;
-	}
+  .ak-post {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    min-width: 0;
+    width: 100%;
+  }
 
-	.scroll-to-top[data-visible="true"] {
-		opacity: 1;
-		transform: translateY(0);
-		pointer-events: auto;
-	}
-</style>
+  .ak-post__header {
+    margin-inline: auto;
+    max-width: 56rem;
+    padding: 4.5rem 0 3rem;
+    text-align: center;
 
-<style is:global>
-	@import "./code-theme.css";
+    @media (min-width: 48rem) {
+      padding: 6rem 1rem 3.5rem;
+    }
+  }
+
+  .ak-post__title {
+    color: var(--color-slate);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.12;
+  }
+
+  .ak-post__rule {
+    background-color: var(--color-slate);
+    height: 2px;
+    margin: 2rem auto 0;
+    opacity: 0.3;
+    width: 5rem;
+  }
+
+  .ak-post__featured {
+    margin: 0 auto 4rem;
+    max-width: 64rem;
+    overflow: hidden;
+  }
+
+  .ak-post__featured-img {
+    border-radius: var(--radius-lg);
+    filter: brightness(0.97) contrast(1.03);
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .ak-post__mobile-toc {
+    margin: 0 auto 3rem;
+    max-width: 48rem;
+
+    @media (min-width: 64rem) {
+      display: none;
+    }
+  }
+
+  .ak-post__body {
+    max-width: 48rem;
+  }
+
+  .ak-post__footer {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 5rem;
+    padding: 3rem 0 5rem;
+    text-align: center;
+  }
+
+  .ak-post__author-eyebrow {
+    color: var(--color-ink-300);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ak-post__author-name {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .ak-post__author-note {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .ak-post__mobile-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-inline: auto;
+    max-width: 48rem;
+    padding-bottom: 5rem;
+
+    @media (min-width: 64rem) {
+      display: none;
+    }
+  }
+
+  .ak-scroll-top {
+    align-items: center;
+    background-color: var(--color-slate);
+    border-radius: var(--radius-pill);
+    bottom: 1.5rem;
+    box-shadow: var(--shadow-lg);
+    color: var(--color-offwhite);
+    cursor: pointer;
+    display: inline-flex;
+    height: 3.25rem;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+    right: 1.5rem;
+    transform: translateY(12px);
+    transition:
+      opacity var(--duration-standard) var(--easing-standard),
+      transform var(--duration-standard) var(--easing-standard);
+    width: 3.25rem;
+    z-index: var(--z-index-dropdown);
+
+    &[data-visible="true"] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+  }
+
+  .ak-scroll-top__icon {
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+
+  .ak-scroll-top__sentinel {
+    display: block;
+    height: 1px;
+  }
 </style>
 
 <script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const scrollButton = document.querySelector("[data-scroll-top]") as HTMLButtonElement | null;
-		const sentinel = document.querySelector("[data-scroll-top-sentinel]") as HTMLElement | null;
+  document.addEventListener("DOMContentLoaded", () => {
+    const scrollButton = document.querySelector("[data-scroll-top]") as HTMLButtonElement | null
+    const sentinel = document.querySelector("[data-scroll-top-sentinel]") as HTMLElement | null
 
-		if (scrollButton) {
-			const computedStyles = window.getComputedStyle(scrollButton);
-			const baseBottom = parseFloat(computedStyles.bottom) || 24;
-			const dockSpacing = 16;
+    if (scrollButton) {
+      const computedStyles = window.getComputedStyle(scrollButton)
+      const baseBottom = Number.parseFloat(computedStyles.bottom) || 24
+      const dockSpacing = 16
 
-			const adjustDocking = () => {
-				scrollButton.style.bottom = `${baseBottom}px`;
+      const adjustDocking = () => {
+        scrollButton.style.bottom = `${baseBottom}px`
 
-				if (!sentinel) {
-					return;
-				}
+        if (!sentinel) {
+          return
+        }
 
-				const sentinelRect = sentinel.getBoundingClientRect();
-				const viewportHeight = window.innerHeight;
+        const sentinelRect = sentinel.getBoundingClientRect()
+        const viewportHeight = window.innerHeight
 
-				if (sentinelRect.top >= viewportHeight || sentinelRect.top <= 0) {
-					return;
-				}
+        if (sentinelRect.top >= viewportHeight || sentinelRect.top <= 0) {
+          return
+        }
 
-				const buttonRect = scrollButton.getBoundingClientRect();
-				const overlap = buttonRect.bottom + dockSpacing - sentinelRect.top;
+        const buttonRect = scrollButton.getBoundingClientRect()
+        const overlap = buttonRect.bottom + dockSpacing - sentinelRect.top
 
-				if (overlap > 0) {
-					scrollButton.style.bottom = `${baseBottom + overlap}px`;
-				}
-			};
+        if (overlap > 0) {
+          scrollButton.style.bottom = `${baseBottom + overlap}px`
+        }
+      }
 
-			const toggleScrollButton = () => {
-				const shouldShow = window.scrollY > 320;
-				scrollButton.dataset.visible = shouldShow ? "true" : "false";
-				adjustDocking();
-			};
+      const toggleScrollButton = () => {
+        const shouldShow = window.scrollY > 320
+        scrollButton.dataset.visible = shouldShow ? "true" : "false"
+        adjustDocking()
+      }
 
-			scrollButton.addEventListener("click", () => {
-				window.scrollTo({ top: 0, behavior: "smooth" });
-			});
+      scrollButton.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" })
+      })
 
-			toggleScrollButton();
-			window.addEventListener("scroll", toggleScrollButton, { passive: true });
-			window.addEventListener("resize", adjustDocking);
-		}
-	});
+      toggleScrollButton()
+      window.addEventListener("scroll", toggleScrollButton, { passive: true })
+      window.addEventListener("resize", adjustDocking)
+    }
+  })
 </script>

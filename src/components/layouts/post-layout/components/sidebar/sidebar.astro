@@ -1,22 +1,39 @@
 ---
-import type { BlogPost } from "@lib/types";
-import { getHeadingsFromMarkdown } from "@lib/functions";
-import TableOfContents from "./table-of-contents.astro";
-import SubscribeForm from "./subscribe-form.astro";
-import RelatedPosts from "./related-posts.astro";
-import ShareButtons from "./share-buttons.astro";
+import { getHeadingsFromMarkdown } from "@lib/functions"
+import type { BlogPost } from "@lib/types"
+import RelatedPosts from "./related-posts.astro"
+import ShareButtons from "./share-buttons.astro"
+import SubscribeForm from "./subscribe-form.astro"
+import TableOfContents from "./table-of-contents.astro"
 
 interface Props {
-	post: BlogPost["data"];
+  post: BlogPost["data"]
 }
 
-const { post } = Astro.props;
-const headings = getHeadingsFromMarkdown(post?.content);
+const { post } = Astro.props
+const headings = getHeadingsFromMarkdown(post?.content ?? "")
 ---
 
-<aside class="sticky top-44 hidden h-fit space-y-12 self-start lg:block" data-pg-collapsed>
-	<TableOfContents headings={headings} />
-	<ShareButtons post={post} />
-	<SubscribeForm />
-	<RelatedPosts post={post} />
+<aside class="ak-post-sidebar">
+  {headings.length > 0 && <TableOfContents headings={headings} />}
+  <ShareButtons post={post} />
+  <SubscribeForm />
+  <RelatedPosts post={post} />
 </aside>
+
+<style>
+  .ak-post-sidebar {
+    display: none;
+
+    @media (min-width: 64rem) {
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 2.75rem;
+      height: fit-content;
+      padding-top: 6rem;
+      position: sticky;
+      top: 2rem;
+    }
+  }
+</style>

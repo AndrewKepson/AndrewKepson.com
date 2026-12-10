@@ -1,15 +1,61 @@
-<div class="space-y-4">
-	<h2 class="font-display text-secondary-500 text-xl font-semibold">Stay in the Conversation</h2>
-	<p class="font-body text-ink-400 text-sm leading-relaxed">
-		Thoughtful essays on web development, SEO, and automation — sent occasionally, never spammed.
-	</p>
-	<form name="Subscribe" method="POST" action="/contact/thank-you/" data-netlify="true" class="max-w-full space-y-3">
-		<input
-			type="email"
-			name="Email"
-			placeholder="Your email"
-			class="bg-offwhite-500 border-secondary-200 focus:border-quaternary-400 focus:ring-quaternary-400 font-body placeholder-ink-300 text-ink-500 w-full max-w-full rounded-[6px] border px-4 py-3 text-sm focus:ring-2 focus:outline-none"
-		/>
-		<button type="submit" class="button-base theme-transition button-secondary w-full"> Subscribe </button>
-	</form>
+---
+const inputId = `post-subscribe-email-${crypto.randomUUID().slice(0, 6)}`
+---
+
+<div class="ak-post-subscribe">
+  <h2 class="ak-post-subscribe__heading">Stay in the Conversation</h2>
+  <p class="ak-post-subscribe__copy">
+    Thoughtful essays on web development, SEO, and automation — sent occasionally, never spammed.
+  </p>
+  <form
+    name="Subscribe"
+    method="POST"
+    action="/contact/thank-you/"
+    data-netlify="true"
+    class="ak-post-subscribe__form"
+  >
+    <label for={inputId} class="sr-only">Email address</label>
+    <input
+      id={inputId}
+      type="email"
+      name="Email"
+      required
+      placeholder="Your email"
+      class="ak-input"
+    />
+    <button type="submit" class="button-base button-secondary ak-post-subscribe__submit">
+      Subscribe
+    </button>
+  </form>
 </div>
+
+<style>
+  .ak-post-subscribe {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ak-post-subscribe__heading {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .ak-post-subscribe__copy {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .ak-post-subscribe__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ak-post-subscribe__submit {
+    width: 100%;
+  }
+</style>

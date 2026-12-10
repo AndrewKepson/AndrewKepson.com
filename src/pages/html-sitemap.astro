@@ -1,102 +1,130 @@
 ---
-import { getCollection } from "astro:content";
-import { allWordPressPosts, allWordPressCategories } from "@lib/store";
+import { getCollection } from "astro:content"
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 
-const posts = await getCollection("posts");
-const categories = await getCollection("categories");
-
-import PrimaryLayout from "@components/layouts/primary-layout.astro";
+const posts = await getCollection("posts")
+const categories = await getCollection("categories")
 ---
 
 <PrimaryLayout
-	title="HTML Sitemap - Andrew Kepson"
-	description="HTML sitemap for AndrewKepson.com."
-	canonical="/html-sitemap/"
-	noIndex
+  title="HTML Sitemap - Andrew Kepson"
+  description="HTML sitemap for AndrewKepson.com."
+  canonical="/html-sitemap/"
+  noIndex
 >
-	<div class="mx-auto max-w-5xl space-y-16 px-4 md:px-8">
-		<header class="space-y-4 text-center">
-			<h1 class="font-display text-secondary-500 text-5xl leading-tight font-semibold">HTML Sitemap</h1>
-			<p class="font-body text-ink-400 mx-auto max-w-prose text-lg leading-relaxed">
-				Browse all core pages and recent essays published on the site.
-			</p>
-		</header>
-		<!-- Core Pages -->
-		<section class="space-y-6">
-			<h2 class="font-display text-secondary-500 text-3xl font-semibold">Core Pages</h2>
-			<ul class="font-body text-ink-400 list-inside list-disc space-y-2 text-lg leading-relaxed">
-				<li>
-					<a href="/" class="hover:text-quaternary-700 underline-hover">Home</a>
-				</li>
-				<li>
-					<a href="/about/" class="hover:text-quaternary-700 underline-hover">About</a>
-				</li>
-				<li>
-					<a href="/blog/" class="hover:text-quaternary-700 underline-hover">Blog</a>
-				</li>
-				<li>
-					<a href="/colorado-springs-web-developer/" class="hover:text-quaternary-700 underline-hover"
-						>Colorado Springs Web Developer</a
-					>
-				</li>
-				<li>
-					<a href="/headless-wordpress-developer/" class="hover:text-quaternary-700 underline-hover"
-						>Headless WordPress Developer</a
-					>
-				</li>
-				<li>
-					<a href="/formstack-developer/" class="hover:text-quaternary-700 underline-hover"
-						>Formstack Developer</a
-					>
-				</li>
-				<li>
-					<a href="/contact/" class="hover:text-quaternary-700 underline-hover">Contact Andrew Kepson</a>
-				</li>
-				<li>
-					<a href="/sitemap-index.xml" class="hover:text-quaternary-700 underline-hover">XML Sitemap</a>
-				</li>
-			</ul>
-		</section>
-		<!-- Blog Posts -->
-		<section class="space-y-6">
-			<h2 class="font-display text-secondary-500 text-3xl font-semibold">Blog Posts</h2>
-			<ul class="font-body text-ink-400 list-inside list-disc space-y-3 text-lg leading-relaxed">
-				{
-					posts.map((post) => (
-						<li>
-							<a href={post?.data?.uri} class="hover:text-quaternary-700 underline-hover">
-								{post?.data?.title}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</section>
-		<!-- Blog Categories -->
-		<section class="space-y-6">
-			<h2 class="font-display text-secondary-500 text-3xl font-semibold">Blog Categories</h2>
-			<ul class="font-body text-ink-400 list-inside list-disc space-y-3 text-lg leading-relaxed">
-				{
-					categories
-						.filter((category) => category?.data?.name !== "Uncategorized")
-						.map((category) => (
-							<li>
-								<a href={category?.data?.uri} class="hover:text-quaternary-700 underline-hover">
-									{`Posts About ${category?.data?.name}`}
-								</a>
-							</li>
-						))
-				}
-			</ul>
-		</section>
-		<!-- Footer -->
-		<footer class="border-secondary-100 border-t py-12 text-center">
-			<p class="font-body text-ink-300 text-sm leading-relaxed">
-				Updated {new Date().toLocaleDateString()} • <a
-					href="/sitemap-index.xml"
-					class="hover:text-quaternary-700 underline-hover">View XML Sitemap</a
-				>
-			</p>
-		</footer>
-	</div>
+  <Container class="ak-sitemap">
+    <header class="ak-sitemap__header">
+      <h1>HTML Sitemap</h1>
+      <p class="ak-sitemap__intro">
+        Browse all core pages and recent essays published on the site.
+      </p>
+    </header>
+
+    <section class="ak-sitemap__section">
+      <h2>Core Pages</h2>
+      <ul class="ak-sitemap__list">
+        <li><a href="/" class="ak-link">Home</a></li>
+        <li><a href="/about/" class="ak-link">About</a></li>
+        <li><a href="/blog/" class="ak-link">Blog</a></li>
+        <li>
+          <a href="/colorado-springs-web-developer/" class="ak-link">
+            Colorado Springs Web Developer
+          </a>
+        </li>
+        <li>
+          <a href="/headless-wordpress-developer/" class="ak-link">Headless WordPress Developer</a>
+        </li>
+        <li><a href="/formstack-developer/" class="ak-link">Formstack Developer</a></li>
+        <li><a href="/contact/" class="ak-link">Contact Andrew Kepson</a></li>
+        <li><a href="/sitemap-index.xml" class="ak-link">XML Sitemap</a></li>
+      </ul>
+    </section>
+
+    <section class="ak-sitemap__section">
+      <h2>Blog Posts</h2>
+      <ul class="ak-sitemap__list">
+        {
+          posts.map((post) => (
+            <li>
+              <a href={post?.data?.uri} class="ak-link">
+                {post?.data?.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="ak-sitemap__section">
+      <h2>Blog Categories</h2>
+      <ul class="ak-sitemap__list">
+        {
+          categories
+            .filter((category) => category?.data?.name !== "Uncategorized")
+            .map((category) => (
+              <li>
+                <a href={category?.data?.uri} class="ak-link">
+                  {`Posts About ${category?.data?.name}`}
+                </a>
+              </li>
+            ))
+        }
+      </ul>
+    </section>
+
+    <footer class="ak-sitemap__footer">
+      <p class="ak-sitemap__updated">
+        Updated {new Date().toLocaleDateString()} •{" "}
+        <a href="/sitemap-index.xml" class="ak-link">View XML Sitemap</a>
+      </p>
+    </footer>
+  </Container>
 </PrimaryLayout>
+
+<style>
+  .ak-sitemap {
+    --rrb-container-max-inline-size: 64rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    padding-block: var(--space-section);
+  }
+
+  .ak-sitemap__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .ak-sitemap__intro {
+    margin-inline: auto;
+    max-width: 60ch;
+  }
+
+  .ak-sitemap__section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .ak-sitemap__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    list-style-type: disc;
+    padding-left: 1.5rem;
+  }
+
+  .ak-sitemap__footer {
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: 2.5rem;
+    text-align: center;
+  }
+
+  .ak-sitemap__updated {
+    color: var(--color-ink-300);
+    font-size: 0.875rem;
+  }
+</style>

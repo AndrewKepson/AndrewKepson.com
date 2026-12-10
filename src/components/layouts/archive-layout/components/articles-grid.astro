@@ -1,45 +1,140 @@
 ---
-import type { BlogPost } from "@lib/types";
-import { Image } from "astro:assets";
-import Heading from "@components/ui/typography/heading.astro";
+import { Image } from "astro:assets"
+import Heading from "@components/ui/typography/heading.astro"
+import type { BlogPost } from "@lib/types"
 
 export interface ArticlesGridProps {
-	posts: BlogPost[];
+  posts: BlogPost[]
 }
 
-const { posts } = Astro.props as ArticlesGridProps;
+const { posts } = Astro.props as ArticlesGridProps
 ---
 
-<div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
-	{
-		posts.map((post) => (
-			<article class="group bg-offwhite-500 overflow-hidden rounded-[12px] shadow-md transition-all duration-300 hover:shadow-lg">
-				<a href={post.data.uri}>
-					<Image
-						src={post.data.featuredImage?.url}
-						alt={post.data.featuredImage?.altText}
-						width={800}
-						height={600}
-						class="img-card"
-					/>
-				</a>
-				<div class="space-y-4 p-8">
-					<a href={post.data.uri}>
-						<Heading
-							level={2}
-							text={post.data.title}
-							class="font-display text-secondary-500 group-hover:text-secondary-400 text-2xl leading-snug transition"
-						/>
-					</a>
-					<p class="font-body text-ink-400 text-sm leading-relaxed" set:html={post.data.excerpt} />
-					<a
-						href={post.data.uri}
-						class="font-display text-secondary-500 hover:text-quaternary-500 inline-block text-sm tracking-wide transition"
-					>
-						Read More →
-					</a>
-				</div>
-			</article>
-		))
-	}
+<div class="ak-articles-grid">
+  {
+    posts.map((post) => (
+      <article class="ak-article-card">
+        {post.data.featuredImage?.url && (
+          <a
+            href={post.data.uri}
+            class="ak-article-card__media-link"
+            aria-label={`Read ${post.data.title}`}
+          >
+            <Image
+              src={post.data.featuredImage.url}
+              alt={post.data.featuredImage.altText || post.data.title}
+              width={800}
+              height={500}
+              class="ak-article-card__img"
+            />
+          </a>
+        )}
+        <div class="ak-article-card__body">
+          <a href={post.data.uri} class="ak-article-card__title-link">
+            <Heading level={2} text={post.data.title} class="ak-article-card__title" />
+          </a>
+          {/* rr-safe-html: rendered WordPress post excerpt */}
+          <div class="ak-article-card__excerpt" set:html={post.data.excerpt} />
+          <a href={post.data.uri} class="ak-article-card__more">
+            Read More &rarr;
+          </a>
+        </div>
+      </article>
+    ))
+  }
 </div>
+
+<style>
+  .ak-articles-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 64rem) {
+      gap: 3rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ak-article-card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow var(--duration-standard) var(--easing-standard);
+
+    &:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  .ak-article-card__media-link {
+    display: block;
+    overflow: hidden;
+  }
+
+  .ak-article-card__img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform var(--duration-standard) var(--easing-standard);
+    width: 100%;
+
+    .ak-article-card:hover & {
+      transform: scale(1.02);
+    }
+  }
+
+  .ak-article-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+  }
+
+  .ak-article-card__title {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: color var(--duration-fast) var(--easing-standard);
+  }
+
+  .ak-article-card__title-link {
+    display: block;
+
+    &:hover .ak-article-card__title {
+      color: var(--color-slate-400);
+    }
+  }
+
+  .ak-article-card__excerpt {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+
+    & :global(p) {
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  .ak-article-card__more {
+    color: var(--color-slate);
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+    margin-top: auto;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+</style>

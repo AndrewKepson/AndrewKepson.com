@@ -1,80 +1,132 @@
 ---
-import { useWordPressAPI } from "@lib/hooks";
-import SearchForm from "@components/ui/forms/search-form.astro";
+import { getCollection } from "astro:content"
+import SearchForm from "@components/ui/forms/search-form.astro"
 
-const { getAllCategories } = useWordPressAPI;
-
-const categories = [...(await getAllCategories()).filter((category) => category.name !== "Uncategorized")];
+const categories = (await getCollection("categories"))
+  .map((entry) => entry.data)
+  .filter((category) => category.name !== "Uncategorized")
 ---
 
-<aside class="h-fit space-y-12 lg:sticky lg:top-24 lg:self-start">
-	<!-- Search -->
-	<div class="space-y-4">
-		<h2 class="font-display text-secondary-500 text-xl font-semibold">Search</h2>
-		<SearchForm />
-	</div>
-	<!-- Categories -->
-	<div class="space-y-4">
-		<h3 class="font-display text-secondary-500 text-lg font-semibold">Categories</h3>
-		<ul class="font-body text-ink-400 space-y-2 text-sm">
-			<li>
-				<a href="/blog/" class="hover:text-quaternary-500 transition-colors"> All Categories </a>
-			</li>
-			{
-				categories.map((category) => (
-					<li>
-						<a href={category.uri} class="hover:text-quaternary-500 transition-colors">
-							{category.name}
-						</a>
-					</li>
-				))
-			}
-		</ul>
-	</div>
-	<!-- Tags -->
-	<!-- <div class="space-y-4">
-		<h3 class="font-display text-secondary-500 text-lg font-semibold">Tags</h3>
-		<div class="flex flex-wrap gap-2">
-			<a
-				href="#"
-				class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-3 py-1 text-sm transition"
-			>
-				virtue
-			</a>
-			<a
-				href="#"
-				class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-3 py-1 text-sm transition"
-			>
-				minimalism
-			</a>
-			<a
-				href="#"
-				class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-3 py-1 text-sm transition"
-			>
-				ethics
-			</a>
-			<a
-				href="#"
-				class="bg-primary-500 text-ink-400 hover:bg-primary-600 rounded-[6px] px-3 py-1 text-sm transition"
-			>
-				creativity
-			</a>
-		</div>
-	</div> -->
-	<!-- Subscribe -->
-	<div class="border-secondary-200 space-y-4 border-t pt-12">
-		<h3 class="font-display text-secondary-500 text-lg font-semibold">Subscribe</h3>
-		<p class="font-body text-ink-400 text-sm leading-relaxed">
-			Receive new essays and reflections directly to your inbox.
-		</p>
-		<form name="Subscribe" method="POST" action="/contact/thank-you/" data-netlify="true" class="space-y-3">
-			<input
-				type="email"
-				name="Email"
-				placeholder="Your email"
-				class="border-secondary-200 bg-offwhite-500 text-ink-500 placeholder-ink-300 font-body focus:ring-quaternary-400 focus:border-quaternary-400 w-full rounded-[6px] border px-4 py-3 text-sm focus:ring-2 focus:outline-none"
-			/>
-			<button type="submit" class="button-base theme-transition button-secondary w-full"> Subscribe </button>
-		</form>
-	</div>
+<aside class="ak-archive-sidebar">
+  <div class="ak-archive-sidebar__group">
+    <h2 class="ak-archive-sidebar__heading">Search</h2>
+    <SearchForm id="archive-search" />
+  </div>
+
+  <div class="ak-archive-sidebar__group">
+    <h3 class="ak-archive-sidebar__subheading">Categories</h3>
+    <ul class="ak-archive-sidebar__list">
+      <li>
+        <a href="/blog/" class="ak-archive-sidebar__link">All Categories</a>
+      </li>
+      {
+        categories.map((category) => (
+          <li>
+            <a href={category.uri} class="ak-archive-sidebar__link">
+              {category.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="ak-archive-sidebar__group ak-archive-sidebar__group--ruled">
+    <h3 class="ak-archive-sidebar__subheading">Subscribe</h3>
+    <p class="ak-archive-sidebar__copy">
+      Receive new essays and reflections directly to your inbox.
+    </p>
+    <form
+      name="Subscribe"
+      method="POST"
+      action="/contact/thank-you/"
+      data-netlify="true"
+      class="ak-archive-sidebar__form"
+    >
+      <label for="archive-subscribe-email" class="sr-only">Email address</label>
+      <input
+        id="archive-subscribe-email"
+        type="email"
+        name="Email"
+        required
+        placeholder="Your email"
+        class="ak-input"
+      />
+      <button type="submit" class="button-base button-secondary ak-archive-sidebar__submit">
+        Subscribe
+      </button>
+    </form>
+  </div>
 </aside>
+
+<style>
+  .ak-archive-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    height: fit-content;
+
+    @media (min-width: 64rem) {
+      align-self: start;
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .ak-archive-sidebar__group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ak-archive-sidebar__group--ruled {
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: 2.5rem;
+  }
+
+  .ak-archive-sidebar__heading {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .ak-archive-sidebar__subheading {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .ak-archive-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ak-archive-sidebar__link {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .ak-archive-sidebar__copy {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .ak-archive-sidebar__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ak-archive-sidebar__submit {
+    width: 100%;
+  }
+</style>

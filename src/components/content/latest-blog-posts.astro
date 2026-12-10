@@ -1,132 +1,326 @@
 ---
-import { getCollection } from "astro:content";
-import { formatDate } from "@lib/functions";
-import { Image } from "astro:assets";
-import Heading from "@components/ui/typography/heading.astro";
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
+import Heading from "@components/ui/typography/heading.astro"
+import { formatDate, sortPostsByDate } from "@lib/functions"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 
-const posts = await getCollection("posts");
-
-const latestPost = posts[0].data;
-const latestPosts = posts.slice(1, 5).map((post) => post.data);
+const posts = sortPostsByDate(await getCollection("posts"))
+const latestPost = posts[0]?.data
+const latestPosts = posts.slice(1, 5).map((post) => post.data)
 ---
 
-<section id="latest-blog-posts" class:list={["component-latest-blog-posts", "bg-offwhite-500 text-ink-500 px-8 py-24"]}>
-	<div class="mx-auto max-w-7xl space-y-16">
-		<!-- Header -->
-		<header class="space-y-4 text-center">
-			<Heading
-				level={2}
-				text="Latest Blog Posts"
-				class="font-display text-secondary-500 text-4xl leading-tight font-semibold"
-			/>
-			<p class="font-body text-ink-400 mx-auto max-w-prose text-lg leading-relaxed">
-				Reflections on design, development, and the art of building with purpose.
-			</p>
-		</header>
-		<!-- Grid -->
-		<div class="grid gap-12 lg:grid-cols-3">
-			<!-- Latest Post -->
-			<article
-				class="group bg-offwhite-500 overflow-hidden rounded-[12px] shadow-md transition-all duration-300 hover:shadow-lg lg:col-span-2"
-			>
-				<a href={latestPost.uri}>
-					<div class="relative">
-						<Image
-							src={latestPost.featuredImage?.url}
-							alt={latestPost.featuredImage?.altText}
-							height={240}
-							width={800}
-							loading="eager"
-							class="img-card h-[24rem] w-full object-cover"
-						/>
-						<span
-							class="bg-secondary-500 text-offwhite-500 font-display absolute top-0 right-0 rounded-bl-[6px] px-3 py-1 text-xs"
-						>
-							{latestPost.category}
-						</span>
-						<span
-							class="bg-quaternary-500 text-ink-500 font-display absolute bottom-0 left-0 rounded-tr-[6px] px-3 py-1 text-xs"
-						>
-							{latestPost.tags?.join(", ")}
-						</span>
-					</div>
-				</a>
-				<div class="space-y-4 p-8">
-					<time class="font-body text-ink-300 block text-sm">{formatDate(latestPost.date, "readable")}</time>
-					<a href={latestPost.uri} class="group-hover:text-secondary-400 block transition-colors">
-						<h3 class="font-display text-secondary-500 text-2xl leading-snug">
-							{latestPost.title}
-						</h3>
-					</a>
-					<p class="font-body text-ink-400 leading-relaxed" set:html={latestPost.excerpt} />
-					<a
-						href={latestPost.uri}
-						class="font-display text-secondary-500 hover:text-quaternary-700 inline-flex items-center text-sm transition"
-					>
-						Read More <svg
-							xmlns="http://www.w3.org/2000/svg"
-							class="ml-2 h-4 w-4"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-						>
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"
-							></path>
-						</svg>
-					</a>
-				</div>
-			</article>
+{
+  latestPost && (
+    <section id="latest-blog-posts" class="component-latest-blog-posts ak-latest-posts">
+      <Container class="ak-latest-posts__container">
+        <header class="ak-latest-posts__header">
+          <Heading level={2} text="Latest Blog Posts" />
+          <p class="ak-latest-posts__intro">
+            Reflections on design, development, and the art of building with purpose.
+          </p>
+        </header>
 
-			{
-				latestPosts.map((post, index) => (
-					<article class="group bg-offwhite-500 overflow-hidden rounded-[12px] shadow-md transition-all duration-300 hover:shadow-lg">
-						<a href={post.uri}>
-							<div class="relative">
-								<Image
-									src={post.featuredImage?.url}
-									alt={post.featuredImage?.altText}
-									height={160}
-									width={600}
-									loading={index === 0 ? "eager" : "lazy"}
-									class="img-card h-[16rem] w-full object-cover"
-								/>
-								<span class="bg-secondary-500 text-offwhite-500 font-display absolute top-0 right-0 rounded-bl-[6px] px-3 py-1 text-xs">
-									{post.category}
-								</span>
-							</div>
-						</a>
-						<div class="space-y-3 p-6">
-							<time class="font-body text-ink-300 block text-xs">
-								{formatDate(post.date, "readable")}
-							</time>
-							<a href={post.uri} class="group-hover:text-secondary-400 block transition-colors">
-								<h3 class="font-display text-secondary-500 text-xl leading-snug">{post.title}</h3>
-							</a>
-							<p class="font-body text-ink-400 text-sm leading-relaxed" set:html={post.excerpt} />
-							<a
-								href={post.uri}
-								class="font-display text-secondary-500 hover:text-quaternary-700 inline-flex items-center text-sm transition"
-							>
-								Read More{" "}
-								<svg
-									xmlns="http://www.w3.org/2000/svg"
-									class="ml-2 h-4 w-4"
-									fill="none"
-									viewBox="0 0 24 24"
-									stroke="currentColor"
-								>
-									<path
-										stroke-linecap="round"
-										stroke-linejoin="round"
-										stroke-width="2"
-										d="M9 5l7 7-7 7"
-									/>
-								</svg>
-							</a>
-						</div>
-					</article>
-				))
-			}
-		</div>
-	</div>
-</section>
+        <div class="ak-latest-posts__grid">
+          <article class="ak-post-card ak-post-card--featured">
+            <a
+              href={latestPost.uri}
+              class="ak-post-card__media-link"
+              aria-label={`Read ${latestPost.title}`}
+            >
+              {latestPost.featuredImage?.url && (
+                <Image
+                  src={latestPost.featuredImage.url}
+                  alt={latestPost.featuredImage.altText || latestPost.title}
+                  height={480}
+                  width={900}
+                  loading="eager"
+                  class="ak-post-card__img ak-post-card__img--featured"
+                />
+              )}
+              {latestPost.category && (
+                <span class="ak-post-card__badge ak-post-card__badge--category">
+                  {latestPost.category}
+                </span>
+              )}
+              {latestPost.tags && latestPost.tags.length > 0 && (
+                <span class="ak-post-card__badge ak-post-card__badge--tags">
+                  {latestPost.tags.join(", ")}
+                </span>
+              )}
+            </a>
+
+            <div class="ak-post-card__body ak-post-card__body--featured">
+              <time class="ak-post-card__date" datetime={formatDate(latestPost.date, "ISO")}>
+                {formatDate(latestPost.date, "readable")}
+              </time>
+              <a href={latestPost.uri} class="ak-post-card__title-link">
+                <h3 class="ak-post-card__title ak-post-card__title--featured">
+                  {latestPost.title}
+                </h3>
+              </a>
+              {/* rr-safe-html: rendered WordPress post excerpt */}
+              <div class="ak-post-card__excerpt" set:html={latestPost.excerpt} />
+              <a href={latestPost.uri} class="ak-post-card__read-more">
+                Read More
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="ak-post-card__arrow"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          {latestPosts.map((post, index) => (
+            <article class="ak-post-card">
+              <a href={post.uri} class="ak-post-card__media-link" aria-label={`Read ${post.title}`}>
+                {post.featuredImage?.url && (
+                  <Image
+                    src={post.featuredImage.url}
+                    alt={post.featuredImage.altText || post.title}
+                    height={320}
+                    width={600}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    class="ak-post-card__img"
+                  />
+                )}
+                {post.category && (
+                  <span class="ak-post-card__badge ak-post-card__badge--category">
+                    {post.category}
+                  </span>
+                )}
+              </a>
+
+              <div class="ak-post-card__body">
+                <time class="ak-post-card__date" datetime={formatDate(post.date, "ISO")}>
+                  {formatDate(post.date, "readable")}
+                </time>
+                <a href={post.uri} class="ak-post-card__title-link">
+                  <h3 class="ak-post-card__title">{post.title}</h3>
+                </a>
+                {/* rr-safe-html: rendered WordPress post excerpt */}
+                <div
+                  class="ak-post-card__excerpt ak-post-card__excerpt--sm"
+                  set:html={post.excerpt}
+                />
+                <a href={post.uri} class="ak-post-card__read-more">
+                  Read More
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="ak-post-card__arrow"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </section>
+  )
+}
+
+<style>
+  .ak-latest-posts {
+    background-color: var(--color-surface);
+    padding-block: var(--space-section);
+    width: 100%;
+  }
+
+  .ak-latest-posts__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-latest-posts__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 4rem;
+    text-align: center;
+  }
+
+  .ak-latest-posts__intro {
+    margin-inline: auto;
+    max-width: 56ch;
+  }
+
+  .ak-latest-posts__grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 64rem) {
+      gap: 3rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .ak-post-card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow var(--duration-standard) var(--easing-standard);
+
+    &:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  .ak-post-card--featured {
+    @media (min-width: 64rem) {
+      grid-column: span 2;
+    }
+  }
+
+  .ak-post-card__media-link {
+    display: block;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .ak-post-card__img {
+    height: 16rem;
+    object-fit: cover;
+    transition: transform var(--duration-standard) var(--easing-standard);
+    width: 100%;
+
+    .ak-post-card:hover & {
+      transform: scale(1.02);
+    }
+  }
+
+  .ak-post-card__img--featured {
+    height: 20rem;
+
+    @media (min-width: 48rem) {
+      height: 24rem;
+    }
+  }
+
+  .ak-post-card__badge {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 0.35rem 0.75rem;
+    position: absolute;
+  }
+
+  .ak-post-card__badge--category {
+    background-color: var(--color-slate);
+    border-bottom-left-radius: var(--radius-sm);
+    color: var(--color-offwhite);
+    right: 0;
+    top: 0;
+  }
+
+  .ak-post-card__badge--tags {
+    background-color: var(--color-mist);
+    border-top-right-radius: var(--radius-sm);
+    bottom: 0;
+    color: var(--color-ink);
+    left: 0;
+  }
+
+  .ak-post-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+  }
+
+  .ak-post-card__body--featured {
+    gap: 1rem;
+    padding: 2rem;
+  }
+
+  .ak-post-card__date {
+    color: var(--color-ink-300);
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+  }
+
+  .ak-post-card__title {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: color var(--duration-fast) var(--easing-standard);
+  }
+
+  .ak-post-card__title--featured {
+    font-size: 1.5rem;
+  }
+
+  .ak-post-card__title-link {
+    display: block;
+
+    &:hover .ak-post-card__title {
+      color: var(--color-slate-400);
+    }
+  }
+
+  .ak-post-card__excerpt {
+    color: var(--color-text-muted);
+    line-height: 1.65;
+
+    & :global(p) {
+      color: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  .ak-post-card__excerpt--sm {
+    font-size: 0.9375rem;
+  }
+
+  .ak-post-card__read-more {
+    align-items: center;
+    color: var(--color-slate);
+    display: inline-flex;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 500;
+    gap: 0.375rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+
+  .ak-post-card__arrow {
+    height: 1rem;
+    width: 1rem;
+  }
+</style>

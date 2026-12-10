@@ -1,45 +1,75 @@
 ---
-import { getCollection } from "astro:content";
-import type { BlogPost } from "@lib/types";
+import { getCollection } from "astro:content"
+import type { BlogPost } from "@lib/types"
 
 interface Props {
-	post: BlogPost["data"];
+  post: BlogPost["data"]
 }
 
-const { post } = Astro.props as Props;
-const category = post?.category;
+const { post } = Astro.props as Props
+const category = post?.category
 
-const postsCollection = category ? await getCollection("posts") : [];
+const postsCollection = category ? await getCollection("posts") : []
 
 const postsByCategory = postsCollection
-	.map(({ data }) => data)
-	.filter(
-		(relatedPost) =>
-			relatedPost?.category === category &&
-			relatedPost?.slug !== post?.slug,
-	)
-	.sort((a, b) => {
-		const dateA = a?.date ? new Date(a.date).getTime() : 0;
-		const dateB = b?.date ? new Date(b.date).getTime() : 0;
-		return dateB - dateA;
-	})
-	.slice(0, 5);
+  .map(({ data }) => data)
+  .filter((relatedPost) => relatedPost?.category === category && relatedPost?.slug !== post?.slug)
+  .sort((a, b) => {
+    const dateA = a?.date ? new Date(a.date).getTime() : 0
+    const dateB = b?.date ? new Date(b.date).getTime() : 0
+    return dateB - dateA
+  })
+  .slice(0, 5)
 ---
 
-{postsByCategory.length > 0 && (
-	<div class="border-secondary-200 space-y-4 border-t py-12">
-		<h3 class="font-display text-secondary-500 text-lg font-semibold">Related Posts</h3>
-		<ul class="font-body text-ink-400 space-y-3 text-sm">
-			{postsByCategory.map((relatedPost) => (
-				<li>
-					<a
-						href={relatedPost.uri}
-						class="hover:text-quaternary-700 underline-hover block"
-					>
-						{relatedPost.title}
-					</a>
-				</li>
-			))}
-		</ul>
-	</div>
-)}
+{
+  postsByCategory.length > 0 && (
+    <div class="ak-related">
+      <h3 class="ak-related__heading">Related Posts</h3>
+      <ul class="ak-related__list">
+        {postsByCategory.map((relatedPost) => (
+          <li>
+            <a href={relatedPost.uri} class="ak-related__link">
+              {relatedPost.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .ak-related {
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-block: 2.5rem;
+  }
+
+  .ak-related__heading {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .ak-related__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ak-related__link {
+    color: var(--color-text-muted);
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-accent);
+    }
+  }
+</style>

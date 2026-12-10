@@ -1,62 +1,159 @@
 ---
-import type { HeadingProps, ParagraphProps } from "@lib/types";
-import Heading from "@components/ui/typography/heading.astro";
+import Heading from "@components/ui/typography/heading.astro"
+import type { HeadingProps, ParagraphProps } from "@lib/types"
+import BaseFaqAccordion from "@redrockswebdevelopment/red-rocks-base-astro/content/faq-accordion"
+import BaseFaqAccordionItem from "@redrockswebdevelopment/red-rocks-base-astro/content/faq-accordion/faq-accordion-item"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+
 interface FAQ {
-	question: string;
-	answer: string;
+  question: string
+  answer: string
 }
 
 interface FAQAccordionProps {
-	heading?: HeadingProps;
-	subheading?: ParagraphProps;
-	faqs: FAQ[];
+  heading?: HeadingProps
+  subheading?: ParagraphProps
+  faqs: FAQ[]
+  exclusive?: boolean
 }
 
-const { heading, subheading, faqs } = Astro.props as FAQAccordionProps;
+const { heading, subheading, faqs, exclusive = true } = Astro.props as FAQAccordionProps
+const groupId = `ak-faq-${crypto.randomUUID().slice(0, 8)}`
 ---
 
-<section
-	class:list={["component-faq-accordion", "bg-offwhite-500 text-ink-500 w-full px-8 py-24"]}
-	x-data="{ open: null }"
->
-	<div class="mx-auto max-w-4xl space-y-12">
-		<!-- Header -->
-		<header class="space-y-4 text-center">
-			<Heading
-				level={2}
-				text={heading?.text}
-				class:list={["text-secondary-500 text-4xl font-semibold", heading?.class]}
-			/>
-			<p class="font-body text-ink-400 mx-auto max-w-prose text-lg leading-relaxed" set:html={subheading?.text} />
-		</header>
-		<div class:list={["faq-accordion-faqs", "divide-secondary-100 divide-y"]}>
-			<!-- FAQ Item -->
-			{
-				faqs.map((faq, idx) => (
-					<div class="py-6">
-						<button
-							class="group flex w-full items-center justify-between text-left"
-							x-on:click={`open === ${idx} ? open = null : open = ${idx}`}
-						>
-							<span class="font-display text-secondary-500 group-hover:text-secondary-400 text-lg transition-colors">
-								{faq.question}
-							</span>
-							<span
-								class="text-secondary-500 relative flex h-6 w-6 origin-center transform items-center justify-center transition-transform duration-300 ease-out"
-								x-bind:class={`open === ${idx} ? 'rotate-45' : ''`}
-							>
-								<span class="bg-secondary-500 absolute h-4 w-[1px]" />
-								<span class="bg-secondary-500 absolute h-[1px] w-4" />
-							</span>
-						</button>
-						<div x-collapse.duration.300ms x-show={`open === ${idx}`} x-cloak class="overflow-hidden">
-							<div class="font-body text-ink-400 pt-4 leading-relaxed" set:html={faq.answer} />
-						</div>
-					</div>
-				))
-			}
-		</div>
-	</div>
-	<!-- Accordion Wrapper -->
+<section class="component-faq-accordion ak-faq">
+  <Container class="ak-faq__container">
+    {
+      (heading?.text || subheading?.text) && (
+        <header class="ak-faq__header">
+          {heading?.text && <Heading level={2} text={heading.text} class={heading.class} />}
+          {subheading?.text && (
+            /* rr-safe-html: static authored FAQ intro copy */
+            <p class="ak-faq__subheading" set:html={subheading.text} />
+          )}
+        </header>
+      )
+    }
+
+    <BaseFaqAccordion id={groupId} exclusive={exclusive} class="ak-faq__list">
+      {
+        faqs.map((faq) => (
+          <BaseFaqAccordionItem
+            group={{ id: groupId, exclusive }}
+            question={faq.question}
+            class="ak-faq__item"
+          >
+            <svg
+              slot="icon"
+              class="ak-faq__chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            {/* rr-safe-html: static authored FAQ answers */}
+            <div class="ak-faq__answer" set:html={faq.answer} />
+          </BaseFaqAccordionItem>
+        ))
+      }
+    </BaseFaqAccordion>
+  </Container>
 </section>
-<script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
+
+<style>
+  .ak-faq {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    padding-block: var(--space-section);
+    width: 100%;
+  }
+
+  .ak-faq__container {
+    --rrb-container-max-inline-size: 56rem;
+  }
+
+  .ak-faq__header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    text-align: center;
+  }
+
+  .ak-faq__subheading {
+    margin-inline: auto;
+    max-width: 60ch;
+  }
+
+  .ak-faq__list {
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ak-faq__list :global(.red-rocks-base__FaqAccordionItem) {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    border-radius: 0;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .ak-faq__list :global(.red-rocks-base__FaqAccordionItem__summary) {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    list-style: none;
+    padding-block: 1.5rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .ak-faq__list :global(.red-rocks-base__FaqAccordionItem__label) {
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: color var(--duration-fast) var(--easing-standard);
+  }
+
+  .ak-faq__list
+    :global(.red-rocks-base__FaqAccordionItem__summary:hover)
+    :global(.red-rocks-base__FaqAccordionItem__label) {
+    color: var(--color-slate-400);
+  }
+
+  .ak-faq__chevron {
+    color: var(--color-slate);
+    flex-shrink: 0;
+    height: 1.25rem;
+    transition: transform var(--duration-standard) var(--easing-standard);
+    width: 1.25rem;
+  }
+
+  .ak-faq__list :global(details[open]) .ak-faq__chevron {
+    transform: rotate(45deg);
+  }
+
+  .ak-faq__list :global(.red-rocks-base__FaqAccordionItem__answer) {
+    padding: 0 0 1.5rem;
+  }
+
+  .ak-faq__answer {
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+</style>

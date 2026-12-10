@@ -1,58 +1,141 @@
 ---
 interface TableRow {
-	[key: string]: any;
+  [key: string]: unknown
 }
 
 interface TableColumn {
-	key: string;
-	header: string;
-	align?: 'left' | 'center' | 'right';
-	headerClass?: string;
-	cellClass?: string;
+  key: string
+  header: string
+  align?: "left" | "center" | "right"
+  headerClass?: string
+  cellClass?: string
 }
 
 interface TableProps {
-	columns: TableColumn[];
-	rows: TableRow[];
-	caption?: string;
+  columns: TableColumn[]
+  rows: TableRow[]
+  caption?: string
 }
 
-const { columns = [], rows = [], caption } = Astro.props as TableProps;
+const { columns = [], rows = [], caption } = Astro.props as TableProps
 
-const getAlignClass = (align?: 'left' | 'center' | 'right') => {
-	if (align === 'right') return 'text-right';
-	if (align === 'center') return 'text-center';
-	return '';
-};
+const getAlignClass = (align?: "left" | "center" | "right") => {
+  if (align === "right") return "ak-table__cell--right"
+  if (align === "center") return "ak-table__cell--center"
+  return ""
+}
 ---
 
-<figure class="my-12">
-	<div class="border-secondary-100 bg-offwhite-500 overflow-x-auto rounded-[8px] border shadow-sm">
-		<table class="font-body text-ink-400 w-full border-collapse text-left text-sm">
-			<!-- Header -->
-			{columns.length > 0 && (
-				<thead class="bg-primary-500/70 text-secondary-500 font-display border-secondary-100 border-b text-xs tracking-wide uppercase">
-					<tr>
-						{columns.map((col) => (
-							<th class={`px-6 py-3 ${getAlignClass(col.align)} ${col.headerClass ?? ''}`}>{col.header}</th>
-						))}
-					</tr>
-				</thead>
-			)}
-			<!-- Body -->
-			<tbody>
-				{rows.map((row) => (
-					<tr class="hover:bg-primary-500/40 transition-colors">
-						{columns.map((col, colIndex) => (
-							<td class={`px-6 py-3 ${colIndex === 0 ? 'text-secondary-500 font-medium' : ''} ${getAlignClass(col.align)} ${col.cellClass ?? ''}`}>
-								{row[col.key]}
-							</td>
-						))}
-					</tr>
-				))}
-			</tbody>
-		</table>
-	</div>
-	<!-- Caption -->
-	{caption && <figcaption class="font-body text-ink-300 mt-3 text-center text-xs italic">{caption}</figcaption>}
+<figure class="ak-table">
+  <div class="ak-table__frame">
+    <table class="ak-table__el">
+      {
+        columns.length > 0 && (
+          <thead class="ak-table__head">
+            <tr>
+              {columns.map((col) => (
+                <th class:list={["ak-table__th", getAlignClass(col.align), col.headerClass]}>
+                  {col.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )
+      }
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr class="ak-table__row">
+              {columns.map((col, colIndex) => (
+                <td
+                  class:list={[
+                    "ak-table__td",
+                    colIndex === 0 && "ak-table__td--lead",
+                    getAlignClass(col.align),
+                    col.cellClass,
+                  ]}
+                >
+                  {row[col.key]}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption class="ak-table__caption">{caption}</figcaption>}
 </figure>
+
+<style>
+  .ak-table {
+    margin-block: 3rem;
+  }
+
+  .ak-table__frame {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+  }
+
+  .ak-table__el {
+    border-collapse: collapse;
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .ak-table__head {
+    background-color: color-mix(in oklch, var(--color-stone) 65%, transparent);
+    border-bottom: 1px solid var(--color-border-subtle);
+    color: var(--color-slate);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .ak-table__th,
+  .ak-table__td {
+    padding: 0.875rem 1.5rem;
+  }
+
+  .ak-table__row {
+    border-bottom: 1px solid var(--color-border-subtle);
+    transition: background-color var(--duration-fast) var(--easing-standard);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      background-color: color-mix(in oklch, var(--color-stone) 35%, transparent);
+    }
+  }
+
+  .ak-table__td--lead {
+    color: var(--color-slate);
+    font-weight: 500;
+  }
+
+  .ak-table__cell--center {
+    text-align: center;
+  }
+
+  .ak-table__cell--right {
+    text-align: right;
+  }
+
+  .ak-table__caption {
+    color: var(--color-ink-300);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-style: italic;
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+</style>

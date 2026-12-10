@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "phase": "build",
+  "groups": {
+    "readiness": {
+      "files": [
+        {
+          "path": "dist/index.html"
+        }
+      ]
+    }
+  }
+}

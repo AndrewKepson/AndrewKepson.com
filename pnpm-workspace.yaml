@@ -1,3 +1,11 @@
 allowBuilds:
   esbuild: true
   sharp: true
+
+overrides:
+  # Astro Check's WASM compiler uses @emnapi/core 1.x.
+  "@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime": "1.11.3"
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - "@redrockswebdevelopment/*"

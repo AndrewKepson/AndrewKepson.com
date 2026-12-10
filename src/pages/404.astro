@@ -1,0 +1,46 @@
+---
+import CenteredContent from "@components/content/centered-content.astro"
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import Button from "@components/ui/buttons/button.astro"
+import Heading from "@components/ui/typography/heading.astro"
+---
+
+<PrimaryLayout
+  title="Page Not Found — Andrew Kepson"
+  description="The page you are looking for could not be found."
+  canonical="/404/"
+  noIndex
+>
+  <CenteredContent variant="offwhite">
+    <p class="ak-not-found__code">404</p>
+    <Heading level={1} text="Page Not Found" />
+    <p class="ak-not-found__copy">
+      The page you’re looking for may have moved, or the URL might have a typo.
+    </p>
+    <div class="ak-not-found__actions">
+      <Button variant="secondary" text="Back to Home" href="/" />
+      <Button variant="primary" text="Browse the Blog" href="/blog/" />
+    </div>
+  </CenteredContent>
+</PrimaryLayout>
+
+<style>
+  .ak-not-found__code {
+    color: var(--color-slate-400);
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+  }
+
+  .ak-not-found__copy {
+    max-width: 48ch;
+  }
+
+  .ak-not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    padding-top: 0.5rem;
+  }
+</style>

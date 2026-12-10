@@ -1,32 +1,60 @@
 ---
-import type { BlogPost } from "@lib/types";
-import PrimaryLayout from "@components/layouts/primary-layout.astro";
-import Sidebar from "./components/sidebar/sidebar.astro";
-import PostContent from "./components/post-content.astro";
+import PrimaryLayout from "@components/layouts/primary-layout.astro"
+import { articleSchema } from "@lib/schema"
+import type { BlogPost } from "@lib/types"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+import PostContent from "./components/post-content.astro"
+import Sidebar from "./components/sidebar/sidebar.astro"
 
 interface Props {
-	title: string;
-	description: string;
-	canonical: string;
-	ogImage?: string;
-	noIndex?: boolean;
-	schemaMarkup?: string;
-	post: BlogPost["data"];
+  title?: string
+  description?: string
+  canonical: string
+  ogImage?: string
+  noIndex?: boolean
+  schemaMarkup?: string
+  post: BlogPost["data"]
 }
 
-const { title, description, canonical, ogImage, noIndex, schemaMarkup, post } = Astro.props as Props;
+const { title, description, canonical, ogImage, noIndex, schemaMarkup, post } = Astro.props as Props
+
+const plainExcerpt = post.excerpt
+  ?.replace(/<[^>]*>/g, " ")
+  .replace(/\s+/g, " ")
+  .trim()
+const resolvedDescription = description?.trim() || plainExcerpt || post.title
 ---
 
 <PrimaryLayout
-	title={title}
-	description={description}
-	canonical={canonical}
-	ogImage={ogImage}
-	noIndex={noIndex}
-	schemaMarkup={schemaMarkup}
+  title={title ?? post.title}
+  description={resolvedDescription}
+  canonical={canonical}
+  ogImage={ogImage ?? post.featuredImage?.url}
+  noIndex={noIndex}
+  schemaMarkup={schemaMarkup}
+  schemas={articleSchema(post)}
 >
-	<div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-16 px-4 sm:px-6 lg:grid-cols-[300px_1fr] lg:px-8">
-		<Sidebar post={post} />
-		<PostContent post={post} />
-	</div>
+  <Container class="ak-post-layout__container">
+    <div class="ak-post-layout__grid">
+      <Sidebar post={post} />
+      <PostContent post={post} />
+    </div>
+  </Container>
 </PrimaryLayout>
+
+<style>
+  .ak-post-layout__container {
+    --rrb-container-max-inline-size: var(--layout-wide);
+  }
+
+  .ak-post-layout__grid {
+    display: grid;
+    gap: 4rem;
+    grid-template-columns: 1fr;
+    width: 100%;
+
+    @media (min-width: 64rem) {
+      grid-template-columns: 18.75rem minmax(0, 1fr);
+    }
+  }
+</style>

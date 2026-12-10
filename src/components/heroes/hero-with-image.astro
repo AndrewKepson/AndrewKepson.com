@@ -1,54 +1,134 @@
 ---
-import type { ThemeVariant, ImageProps } from "@lib/types";
-import { Image } from "astro:assets";
+import { Image } from "astro:assets"
+import placeholderImage from "@images/stock/colorado-springs-web-design.jpg"
+import type { ImageProps, ThemeVariant } from "@lib/types"
+import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
+import SplitRow from "@redrockswebdevelopment/red-rocks-base-astro/layout/split-row"
 
 export interface HeroWithImageProps {
-	variant?: ThemeVariant;
-	image: ImageProps;
-	imagePlacement?: "left" | "right";
-	mobileImagePlacement?: "top" | "bottom";
+  variant?: ThemeVariant
+  image: ImageProps
+  imagePlacement?: "left" | "right"
+  mobileImagePlacement?: "top" | "bottom"
 }
 
 const {
-	variant = "offwhite",
-	image,
-	imagePlacement = "right",
-	mobileImagePlacement = "bottom",
-} = Astro.props as HeroWithImageProps;
+  variant = "offwhite",
+  image,
+  imagePlacement = "right",
+  mobileImagePlacement = "bottom",
+} = Astro.props as HeroWithImageProps
 
-import placeholderImage from "@images/stock/colorado-springs-web-design.jpg";
+const imgSrc = image.src || placeholderImage
+const isStringSrc = typeof imgSrc === "string"
 ---
 
-<section class:list={["component-hero-with-image", `variant-${variant}`, "bg-offwhite-500 text-ink-500 px-8 py-24"]}>
-	<div class="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-2">
-		<!-- Text Column -->
-		<div
-			class:list={[
-				"block-content space-y-8",
-				mobileImagePlacement === "top" ? "order-2" : "order-1",
-				imagePlacement === "left" ? "lg:order-2" : "lg:order-1",
-			]}
-		>
-			<slot name="content" />
-		</div>
-		<!-- Image Column -->
-		<div
-			class:list={[
-				"block-image relative",
-				mobileImagePlacement === "top" ? "order-1" : "order-2",
-				imagePlacement === "left" ? "lg:order-1" : "lg:order-2",
-			]}
-		>
-			<Image
-				src={image.src ?? placeholderImage}
-				alt={image.alt ?? "Textured materials and design palette"}
-				width={image.width ?? 800}
-				height={image.height ?? 600}
-				loading={image.loading ?? "eager"}
-				fetchpriority={image.fetchpriority ?? "high"}
-				decoding={image.decoding ?? "sync"}
-				class="w-full rounded-[12px] object-cover shadow-[0_8px_20px_rgba(0,0,0,0.1)] brightness-[0.97] contrast-[1.03]"
-			/>
-		</div>
-	</div>
+<section
+  class:list={[
+    "component-hero-with-image",
+    "ak-hero",
+    `variant-${variant}`,
+    imagePlacement === "left" && "ak-hero--image-left",
+    mobileImagePlacement === "top" && "ak-hero--mobile-image-top",
+  ]}
+>
+  <Container class="ak-hero__container">
+    <SplitRow ratio="equal" align="center" class="ak-hero__split">
+      <div slot="start" class="block-content ak-hero__content">
+        <slot name="content" />
+      </div>
+      <div slot="end" class="block-image ak-hero__media">
+        {
+          isStringSrc ? (
+            <Image
+              src={imgSrc}
+              alt={image.alt || "Andrew Kepson"}
+              width={image.width ?? 800}
+              height={image.height ?? 600}
+              loading={image.loading ?? "eager"}
+              fetchpriority={image.fetchpriority ?? "high"}
+              decoding={image.decoding ?? "sync"}
+              class="ak-hero__img"
+            />
+          ) : (
+            <Image
+              src={imgSrc}
+              alt={image.alt || "Andrew Kepson"}
+              width={image.width ?? 800}
+              height={image.height ?? 600}
+              loading={image.loading ?? "eager"}
+              fetchpriority={image.fetchpriority ?? "high"}
+              decoding={image.decoding ?? "sync"}
+              class="ak-hero__img"
+            />
+          )
+        }
+      </div>
+    </SplitRow>
+  </Container>
 </section>
+
+<style>
+  .ak-hero {
+    padding-block: var(--space-section);
+    width: 100%;
+  }
+
+  .ak-hero__container {
+    --rrb-container-max-inline-size: 72rem;
+  }
+
+  .ak-hero__split {
+    --rrb-split-row-gap: 3rem;
+
+    @media (min-width: 64rem) {
+      --rrb-split-row-gap: 4rem;
+    }
+  }
+
+  .ak-hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .ak-hero__media {
+    position: relative;
+  }
+
+  .ak-hero__img {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    filter: brightness(0.97) contrast(1.03);
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .ak-hero--mobile-image-top :global(.red-rocks-base__SplitRow__start) {
+    order: 2;
+
+    @media (min-width: 64rem) {
+      order: 1;
+    }
+  }
+
+  .ak-hero--mobile-image-top :global(.red-rocks-base__SplitRow__end) {
+    order: 1;
+
+    @media (min-width: 64rem) {
+      order: 2;
+    }
+  }
+
+  .ak-hero--image-left :global(.red-rocks-base__SplitRow__start) {
+    @media (min-width: 64rem) {
+      order: 2;
+    }
+  }
+
+  .ak-hero--image-left :global(.red-rocks-base__SplitRow__end) {
+    @media (min-width: 64rem) {
+      order: 1;
+    }
+  }
+</style>
