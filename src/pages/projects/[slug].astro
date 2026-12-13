@@ -56,12 +56,27 @@ const { Content } = await render(project)
 
           <div class="ak-project-detail__links">
             {
+              project.data.npmUrl && (
+                <a
+                  href={project.data.npmUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="button-base button-secondary"
+                >
+                  View on npm &nearr;
+                </a>
+              )
+            }
+            {
               project.data.repoUrl && (
                 <a
                   href={project.data.repoUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  class="button-base button-secondary"
+                  class:list={[
+                    "button-base",
+                    project.data.npmUrl ? "button-primary" : "button-secondary",
+                  ]}
                 >
                   View on GitHub &nearr;
                 </a>

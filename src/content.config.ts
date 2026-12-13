@@ -48,6 +48,7 @@ export const projectsCollection = defineCollection({
     summary: z.string(),
     stack: z.array(z.string()),
     repoUrl: z.url().optional(),
+    npmUrl: z.url().optional(),
     liveUrl: z.url().optional(),
     articleUrl: z.string().optional(),
     featured: z.boolean().default(true),

@@ -83,6 +83,16 @@ const categories = [
                 </ul>
 
                 <div class="ak-project-row__links">
+                  {project.data.npmUrl && (
+                    <a
+                      href={project.data.npmUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="ak-project-row__action"
+                    >
+                      npm &nearr;
+                    </a>
+                  )}
                   {project.data.repoUrl && (
                     <a
                       href={project.data.repoUrl}
