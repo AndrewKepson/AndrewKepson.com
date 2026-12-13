@@ -1,5 +1,6 @@
 ---
 import { FEATURE_FLAGS, SOCIAL_LINKS } from "@lib/store"
+import PrivacyChoices from "@redrockswebdevelopment/astro-gpc-compliance/components/privacy-choices"
 import SiteFooter from "@redrockswebdevelopment/red-rocks-base-astro/navigation/site-footer"
 
 const currentYear = new Date().getFullYear()
@@ -140,11 +141,13 @@ const exploreLinks = [
   <div slot="legal" class="ak-footer__legal">
     <div class="ak-footer__legal-inner">
       <p class="ak-footer__copyright">© {currentYear} Andrew Kepson. All rights reserved.</p>
-      <p class="ak-footer__sitemaps">
+      <div class="ak-footer__sitemaps">
+        <PrivacyChoices class="ak-footer__privacy" />
+        <span class="ak-footer__divider" aria-hidden="true">·</span>
         <a href="/html-sitemap/" class="ak-footer__legal-link">HTML Sitemap</a>
         <span class="ak-footer__divider" aria-hidden="true">·</span>
         <a href="/sitemap-index.xml" class="ak-footer__legal-link">XML Sitemap</a>
-      </p>
+      </div>
     </div>
   </div>
 </SiteFooter>
@@ -288,9 +291,19 @@ const exploreLinks = [
 
   .ak-footer__copyright,
   .ak-footer__sitemaps {
+    align-items: center;
     color: var(--color-ink-300);
+    display: flex;
+    flex-wrap: wrap;
     font-family: var(--font-code);
     font-size: 0.75rem;
+  }
+
+  .ak-footer__privacy {
+    --rrwd-privacy-choices-bg: var(--color-surface);
+    --rrwd-privacy-choices-border: var(--color-border);
+    --rrwd-privacy-choices-fg: var(--color-on-surface);
+    --rrwd-privacy-choices-muted: var(--color-text-muted);
   }
 
   .ak-footer__legal-link {

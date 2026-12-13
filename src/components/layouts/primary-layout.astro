@@ -4,6 +4,9 @@ import Header from "@components/layouts/header/header.astro"
 import CommandPalette from "@components/ui/command-palette.astro"
 import { authorSchema, pageGraph, webPageSchema, websiteSchema } from "@lib/schema"
 import { isProduction } from "@lib/store"
+import GpcHead from "@redrockswebdevelopment/astro-gpc-compliance/components/gpc-head"
+import GpcScript from "@redrockswebdevelopment/astro-gpc-compliance/components/gpc-script"
+import { defineGpcConfig } from "@redrockswebdevelopment/astro-gpc-compliance/config/gpc-config"
 import Helmet from "@redrockswebdevelopment/astro-helmet/components/helmet"
 import SkipLink from "@redrockswebdevelopment/red-rocks-base-astro/navigation/skip-link"
 import type { JsonLdSchema } from "@redrockswebdevelopment/schema-org-ts/schema/schema"
@@ -36,6 +39,13 @@ const normalizedOgImage = ogImage
     ? ogImage
     : `/${ogImage}`
   : undefined
+
+const gpcConfig = defineGpcConfig({
+  blockAnalyticsUnderGpc: false,
+  purgeCookieDomains: ["andrewkepson.com"],
+})
+
+const gtmSnippet = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!="dataLayer"?"&l="+l:"";j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i+dl;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer","GTM-5DQG8L9");`
 
 const defaultSchemas = pageGraph(
   authorSchema,
@@ -71,22 +81,8 @@ const defaultSchemas = pageGraph(
         navigation: auto;
       }
     </style>
-    {
-      isProduction && (
-        <script is:inline>
-          {(function (w, d, s, l, i) {
-            w[l] = w[l] || []
-            w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" })
-            var f = d.getElementsByTagName(s)[0],
-              j = d.createElement(s),
-              dl = l != "dataLayer" ? "&l=" + l : ""
-            j.async = true
-            j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl
-            f.parentNode.insertBefore(j, f)
-          })(window, document, "script", "dataLayer", "GTM-5DQG8L9")}
-        </script>
-      )
-    }
+    <GpcHead config={gpcConfig} />
+    {isProduction && <GpcScript category="marketing" id="ak-gtm" inlineCode={gtmSnippet} />}
     <Helmet
       siteConfig={siteConfig}
       title={title}

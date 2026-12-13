@@ -39,6 +39,7 @@
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/outfit": "^5.3.0",
     "@pagefind/default-ui": "^1.6.0",
+    "@redrockswebdevelopment/astro-gpc-compliance": "^0.1.1",
     "@redrockswebdevelopment/astro-helmet": "^0.4.0",
     "@redrockswebdevelopment/astro-utils": "^0.4.1",
     "@redrockswebdevelopment/red-rocks-base": "^0.31.1",

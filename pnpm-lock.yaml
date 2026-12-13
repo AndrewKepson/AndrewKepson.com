@@ -29,6 +29,9 @@ importers:
       '@pagefind/default-ui':
         specifier: ^1.6.0
         version: 1.6.0
+      '@redrockswebdevelopment/astro-gpc-compliance':
+        specifier: ^0.1.1
+        version: 0.1.1(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))
       '@redrockswebdevelopment/astro-helmet':
         specifier: ^0.4.0
         version: 0.4.0(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))
@@ -676,6 +679,12 @@ packages:
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
+
+  '@redrockswebdevelopment/astro-gpc-compliance@0.1.1':
+    resolution: {integrity: sha512-fEGtCwasd2LaeEgglZXY8Mz7Sex0Onpa0Qi8UUF22915ID0Di9zXtyxKBllVEaR8qv7G6bmpjMD6BU8mYxSPjg==}
+    engines: {node: '>=26.0.0', pnpm: '>=11.20.0'}
+    peerDependencies:
+      astro: ^6.0.0 || ^7.0.0
 
   '@redrockswebdevelopment/astro-helmet@0.4.0':
     resolution: {integrity: sha512-xBM5lAviIaSIoUFYJms+w4LoEyN7mc4iTOr5rQ6IWyhnRn8hgSY0l8JbrCvyBdCL8aKiE1dIBhwL7xZOrOSfHg==}
@@ -2799,6 +2808,10 @@ snapshots:
     optional: true
 
   '@polka/url@1.0.0-next.29': {}
+
+  '@redrockswebdevelopment/astro-gpc-compliance@0.1.1(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))':
+    dependencies:
+      astro: 7.4.14(@types/node@26.6.11)(yaml@2.9.1)
 
   '@redrockswebdevelopment/astro-helmet@0.4.0(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))':
     dependencies:

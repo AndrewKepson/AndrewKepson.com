@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url"
 import alpinejs from "@astrojs/alpinejs"
 import sitemap from "@astrojs/sitemap"
+import { redRocksGpc } from "@redrockswebdevelopment/astro-gpc-compliance/integration"
 import { immutableAssetHeaders } from "@redrockswebdevelopment/astro-toolkit/astro/immutable-headers"
 import { designMdWatch } from "@redrockswebdevelopment/astro-toolkit/vite/design-md-watch"
 import { defineConfig } from "astro/config"
@@ -23,6 +24,7 @@ export default defineConfig({
       },
     }),
     immutableAssetHeaders(),
+    redRocksGpc({ wellKnownLastUpdate: "2026-12-13" }),
   ],
   output: "static",
   prefetch: true,
