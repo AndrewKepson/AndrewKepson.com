@@ -3,8 +3,24 @@ import PrimaryLayout from "@components/layouts/primary-layout.astro"
 import { SOCIAL_LINKS, wordPressPagesBySlug } from "@lib/store"
 import Container from "@redrockswebdevelopment/red-rocks-base-astro/layout/container"
 import ContactForm from "./_components/contact-form.astro"
+import TestimonialRotator from "./_components/testimonial-rotator.astro"
 
 const pageData = wordPressPagesBySlug.get("contact")
+
+const testimonials = [
+  {
+    quote:
+      "Andrew has been a pleasure to work with. His technical expertise is on par with what our clients need to improve site speed and performance. He’s timely, efficient and works independently - all attributes that I greatly appreciate. When asked to describe a technical issue in laymen’s terms, he can also provide. If you need help with developing a new site or maintaining and/or improving a current WordPress site, I highly recommend Andrew.",
+    author: "Meghan Meeks",
+    role: "VP of Digital Marketing, Advisory Concepts Evolvers",
+  },
+  {
+    quote:
+      "I had the pleasure to work with Andrew early in my career. I was looking to create content to educate my client base and he helped me tremendously. He was super helpful and easy to get in contact with.",
+    author: "Drew Faloon",
+    role: "Financial Services Provider, Colorado Springs, CO",
+  },
+]
 ---
 
 <PrimaryLayout
@@ -56,16 +72,7 @@ const pageData = wordPressPagesBySlug.get("contact")
             </div>
           </dl>
 
-          <figure id="block-testimonials" class="ak-contact__quote">
-            <blockquote>
-              <p>
-                “I had the pleasure to work with Andrew early in my career. I was looking to create
-                content to educate my client base and he helped me tremendously. He was super
-                helpful and easy to get in contact with.”
-              </p>
-            </blockquote>
-            <figcaption>Drew Faloon · Financial Services Provider, Colorado Springs, CO</figcaption>
-          </figure>
+          <TestimonialRotator testimonials={testimonials} intervalMs={2700} />
         </div>
 
         <div class="ak-contact__form-wrap">
@@ -137,37 +144,6 @@ const pageData = wordPressPagesBySlug.get("contact")
   .ak-contact__socials {
     display: flex;
     gap: 0.625rem;
-  }
-
-  .ak-contact__quote {
-    background-color: var(--color-surface-muted);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    margin-top: 0.75rem;
-    padding: 1.5rem;
-
-    & blockquote {
-      background: transparent;
-      border: 0;
-      margin: 0;
-      padding: 0;
-
-      & p {
-        color: var(--color-on-surface);
-        font-size: 0.96875rem;
-        font-style: italic;
-        line-height: 1.65;
-      }
-    }
-
-    & figcaption {
-      color: var(--color-ink-300);
-      font-family: var(--font-code);
-      font-size: 0.75rem;
-    }
   }
 
   .ak-contact__form-wrap {

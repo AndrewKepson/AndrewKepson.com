@@ -1,0 +1,282 @@
+---
+interface TestimonialItem {
+  quote: string
+  author: string
+  role: string
+}
+
+interface Props {
+  testimonials: TestimonialItem[]
+  intervalMs?: number
+}
+
+const { testimonials, intervalMs = 2700 } = Astro.props as Props
+---
+
+<section
+  id="block-testimonials"
+  class="ak-testimonial-rotator"
+  data-testimonial-rotator
+  data-interval={intervalMs}
+  aria-roledescription="carousel"
+  aria-label="Client testimonials"
+>
+  <div class="ak-testimonial-rotator__stage" aria-live="off">
+    {
+      testimonials.map((item, index) => (
+        <figure
+          class="ak-testimonial-rotator__slide"
+          data-testimonial-slide
+          data-active={index === 0 ? "true" : "false"}
+          aria-hidden={index === 0 ? "false" : "true"}
+        >
+          <blockquote class="ak-testimonial-rotator__quote">
+            <p>“{item.quote}”</p>
+          </blockquote>
+          <figcaption class="ak-testimonial-rotator__meta">
+            <span class="ak-testimonial-rotator__author">{item.author}</span>
+            <span class="ak-testimonial-rotator__sep" aria-hidden="true">
+              ·
+            </span>
+            <span class="ak-testimonial-rotator__role">{item.role}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+
+  {
+    testimonials.length > 1 && (
+      <div class="ak-testimonial-rotator__controls">
+        <fieldset class="ak-testimonial-rotator__bars">
+          <legend class="sr-only">Select testimonial</legend>
+          {testimonials.map((item, index) => (
+            <button
+              type="button"
+              class="ak-testimonial-rotator__bar"
+              data-testimonial-btn={index}
+              data-active={index === 0 ? "true" : "false"}
+              aria-pressed={index === 0 ? "true" : "false"}
+              aria-label={`Show testimonial ${index + 1} of ${testimonials.length}: ${item.author}`}
+            >
+              <span class="ak-testimonial-rotator__bar-fill" aria-hidden="true" />
+            </button>
+          ))}
+        </fieldset>
+        <span class="ak-testimonial-rotator__counter" data-testimonial-counter aria-hidden="true">
+          01 / {String(testimonials.length).padStart(2, "0")}
+        </span>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-testimonial-rotator]")) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>("[data-testimonial-slide]"))
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-testimonial-btn]"))
+    const counter = root.querySelector<HTMLElement>("[data-testimonial-counter]")
+
+    if (slides.length <= 1) continue
+
+    const intervalMs = Number(root.dataset.interval) || 2700
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let current = 0
+    let timer: number | undefined
+    let paused = false
+
+    function show(index: number) {
+      current = (index + slides.length) % slides.length
+      slides.forEach((slide, i) => {
+        const active = i === current
+        slide.dataset.active = String(active)
+        slide.setAttribute("aria-hidden", String(!active))
+      })
+      buttons.forEach((btn, i) => {
+        const active = i === current
+        btn.dataset.active = String(active)
+        btn.setAttribute("aria-pressed", String(active))
+      })
+      if (counter) {
+        counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`
+      }
+    }
+
+    function stop() {
+      if (timer !== undefined) {
+        window.clearInterval(timer)
+        timer = undefined
+      }
+    }
+
+    function start() {
+      if (prefersReducedMotion || paused) return
+      stop()
+      timer = window.setInterval(() => {
+        show(current + 1)
+      }, intervalMs)
+    }
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        show(idx)
+        start()
+      })
+    })
+
+    root.addEventListener("mouseenter", () => {
+      paused = true
+      stop()
+    })
+
+    root.addEventListener("mouseleave", () => {
+      paused = false
+      start()
+    })
+
+    root.addEventListener("focusin", () => {
+      paused = true
+      stop()
+    })
+
+    root.addEventListener("focusout", (event) => {
+      if (!root.contains(event.relatedTarget as Node | null)) {
+        paused = false
+        start()
+      }
+    })
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stop()
+      } else {
+        start()
+      }
+    })
+
+    start()
+  }
+</script>
+
+<style>
+  .ak-testimonial-rotator {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-top: 0.75rem;
+    padding: 1.5rem;
+  }
+
+  .ak-testimonial-rotator__stage {
+    display: grid;
+    position: relative;
+  }
+
+  .ak-testimonial-rotator__slide {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    grid-area: 1 / 1;
+    justify-content: space-between;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition:
+      opacity 420ms var(--easing-standard),
+      transform 420ms var(--easing-standard);
+
+    &[data-active="true"] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+  }
+
+  .ak-testimonial-rotator__quote {
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 0;
+
+    & p {
+      color: var(--color-on-surface);
+      font-size: 0.96875rem;
+      font-style: italic;
+      line-height: 1.65;
+    }
+  }
+
+  .ak-testimonial-rotator__meta {
+    color: var(--color-ink-300);
+    display: flex;
+    flex-wrap: wrap;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    gap: 0.35rem;
+    line-height: 1.45;
+  }
+
+  .ak-testimonial-rotator__author {
+    color: var(--color-heading);
+    font-weight: 500;
+  }
+
+  .ak-testimonial-rotator__controls {
+    align-items: center;
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding-top: 0.875rem;
+  }
+
+  .ak-testimonial-rotator__bars {
+    border: 0;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ak-testimonial-rotator__bar {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    padding-block: 0.4rem;
+    width: 2rem;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  .ak-testimonial-rotator__bar-fill {
+    background-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    display: block;
+    height: 2px;
+    transition: background-color var(--duration-standard) var(--easing-standard);
+    width: 100%;
+
+    .ak-testimonial-rotator__bar[data-active="true"] & {
+      background-color: var(--color-accent);
+    }
+
+    .ak-testimonial-rotator__bar:hover & {
+      background-color: var(--color-heading);
+    }
+  }
+
+  .ak-testimonial-rotator__counter {
+    color: var(--color-ink-300);
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+</style>
