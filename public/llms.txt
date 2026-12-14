@@ -1,0 +1,29 @@
+# Andrew Kepson
+
+> Andrew Kepson is a Colorado-based frontend engineer and systems builder specializing in web development, headless WordPress, TypeScript, Astro, SEO, and automation. His site features his projects, professional background, and writing for developers and other readers.
+
+## About & Portfolio
+
+- [Andrew Kepson](https://andrewkepson.com/): Portfolio of Colorado frontend engineer Andrew Kepson, featuring web development projects, writing, open-source work, and current technologies.
+- [About Andrew Kepson](https://andrewkepson.com/about): Learn about Andrew Kepson’s background, career, and work across frontend development, automation, technical SEO, and writing.
+- [Portfolio](https://andrewkepson.com/portfolio): Selected digital work spanning software engineering, web architecture, and technical writing, with links to development projects and blog posts.
+
+## Projects & Open Source
+
+- [Projects](https://andrewkepson.com/projects): Explore Andrew Kepson’s web platforms, creative systems, open-source software, and AI publishing experiments.
+- [Rainbow Harmony](https://andrewkepson.com/projects/rainbow-harmony): Explains Andrew Kepson’s system mapping musical pitches and harmonic relationships to color, its origins, and visual framework.
+- [React Error Boundary](https://andrewkepson.com/projects/react-error-boundary): Documentation for a React error boundary package covering fallback UI, recovery, async error handling, and safe message extraction.
+- [Things Andrew Cares About](https://andrewkepson.com/projects/things-andrew-cares-about): News curation project combining agent-managed research, WordPress publishing, and daily podcast episodes across technical and local topics.
+
+## Writing & Resources
+
+- [Latest Blog Posts](https://andrewkepson.com/blog): Essays on design, culture, moral imagination, automation, and headless WordPress for developers and readers interested in society.
+- [Software Engineering and AInxiety](https://andrewkepson.com/blog/automation/software-engineering-in-the-age-of-ainxiety): Explores how AI challenges software engineers’ work, identity, and sense of purpose, drawing on anxiety, courage, and the meaning of work.
+- [Astro vs WordPress Rendering](https://andrewkepson.com/blog/headless-wordpress/astro-vs-wordpress-rendering-patterns): Compare WordPress dynamic PHP rendering with Astro static generation, server-side rendering, and island architecture for site builders.
+- [Astro Content Layer for WordPress](https://andrewkepson.com/blog/headless-wordpress/build-time-astro-content-layer-api): Shows developers how to fetch headless WordPress data with WPGraphQL and add type-safe collections using Astro’s Content Layer API.
+- [Custom Post Types with Atlas Content Modeler](https://andrewkepson.com/blog/headless-wordpress/custom-post-types-atlas-content-modeler): Learn to create WordPress content models, expose custom post data through GraphQL, and generate Gatsby pages from those posts.
+
+## Optional
+
+- [Contact Andrew Kepson](https://andrewkepson.com/contact): Contact Andrew about projects, engineering questions, collaborations, headless WordPress development, Jamstack, or topics covered on his blog.
+- [Formstack Live Form API](https://andrewkepson.com/blog/automation/formstack-javascript-getting-started-live-form-api): Explains how developers use JavaScript to access Formstack forms, read and set field values, and handle form events.
